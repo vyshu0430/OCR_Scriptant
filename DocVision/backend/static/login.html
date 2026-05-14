@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | Scriptant Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Outfit', 'sans-serif'] },
+                    colors: {
+                        void: '#050510',
+                        surface: '#0f172a',
+                        glass: 'rgba(255, 255, 255, 0.03)',
+                        glassBorder: 'rgba(255, 255, 255, 0.1)',
+                        accent: '#6366f1',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-card {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glow-input:focus {
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
+            border-color: #6366f1;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0); }
+            50% { transform: translateY(-20px) rotate(2deg); }
+        }
+        .animate-float { animation: float 10s ease-in-out infinite; }
+    </style>
+</head>
+<body class="bg-void text-slate-300 min-h-screen flex items-center justify-center p-6 overflow-hidden relative">
+    
+    <!-- Background Effects -->
+    <div class="fixed inset-0 pointer-events-none">
+        <div class="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] bg-indigo-600/10 rounded-full blur-[120px] animate-pulse"></div>
+        <div class="absolute bottom-[-10%] left-[-10%] w-[50%] h-[50%] bg-cyan-600/10 rounded-full blur-[120px] animate-pulse" style="animation-delay: 2s;"></div>
+    </div>
+
+    <!-- Floating UI Elements for Polish -->
+    <div class="absolute top-20 left-20 w-32 h-32 border border-white/5 rounded-3xl rotate-12 animate-float"></div>
+    <div class="absolute bottom-20 right-20 w-48 h-48 border border-white/5 rounded-full animate-float" style="animation-delay: -3s;"></div>
+
+    <div class="max-w-md w-full relative z-10 transition-all duration-500" id="auth-container">
+        <!-- Back to Home -->
+        <div class="flex justify-center mb-8">
+            <a href="/" class="flex items-center gap-2 text-slate-500 hover:text-white transition-colors text-[10px] font-bold uppercase tracking-[0.3em] group">
+                <svg class="w-4 h-4 group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                Back to Website
+            </a>
+        </div>
+
+        <!-- Success Alert (Hidden by default) -->
+        <div id="success-alert" class="hidden mb-6 p-4 bg-green-500/10 border border-green-500/20 rounded-xl flex items-center gap-3 text-green-400 text-sm animate-bounce">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            <span class="font-bold">Account created successfully! Please sign in.</span>
+        </div>
+
+        <div class="flex flex-col items-center mb-10">
+            <h1 class="text-4xl font-light text-white tracking-[0.3em] uppercase mb-1">
+                SCRIPTANT
+            </h1>
+            <div class="h-px w-12 bg-indigo-500/50 mt-2 mb-4"></div>
+            <p id="auth-subtitle" class="text-slate-500 text-[10px] uppercase tracking-[0.2em] text-center">Intelligent Document Extraction</p>
+        </div>
+
+        <!-- Auth Card -->
+        <div class="glass-card rounded-3xl p-8 shadow-2xl relative overflow-hidden">
+            <form id="auth-form" class="space-y-6">
+                <!-- Name Field -->
+                <div id="name-field" class="space-y-2 transition-all duration-300">
+                    <label class="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">Full Name</label>
+                    <input type="text" id="user-fullname" placeholder="John Doe" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-4 text-white placeholder-slate-600 outline-none transition-all glow-input">
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">Email Address</label>
+                    <input type="email" id="user-email" required placeholder="name@company.com" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-4 text-white placeholder-slate-600 outline-none transition-all glow-input">
+                </div>
+
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between px-1">
+                        <label class="text-xs font-bold text-slate-400 uppercase tracking-widest">Password</label>
+                        <a href="#" id="forgot-link" class="text-[10px] text-indigo-400 hover:text-indigo-300 font-bold uppercase tracking-wider">Forgot?</a>
+                    </div>
+                    <input type="password" id="user-password" required placeholder="••••••••" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-4 text-white placeholder-slate-600 outline-none transition-all glow-input">
+                </div>
+
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-4 rounded-xl shadow-xl shadow-indigo-600/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 group">
+                    <span id="submit-text">Create Account</span>
+                    <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                </button>
+            </form>
+
+            <!-- Social Login Mockup -->
+            <div class="mt-8 pt-8 border-t border-white/5">
+                <p class="text-[10px] text-center text-slate-500 uppercase tracking-widest mb-6">Or continue with</p>
+                <div class="grid grid-cols-2 gap-4">
+                    <button class="flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl py-3 transition-colors">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="currentColor" d="M12.48 10.92v3.28h7.84c-.24 1.84-1.4 3.96-7.84 3.96-5.48 0-9.92-4.52-9.92-10s4.44-10 9.92-10c3.12 0 5.2 1.32 6.4 2.48l2.64-2.6C19.72 1.32 16.48 0 12.48 0 5.6 0 0 5.6 0 12.48s5.6 12.48 12.48 12.48c7.2 0 12-5.08 12-12.2 0-.84-.08-1.48-.2-2.12h-11.8z"/></svg>
+                        <span class="text-xs font-bold">Google</span>
+                    </button>
+                    <button class="flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl py-3 transition-colors">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+                        <span class="text-xs font-bold">GitHub</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toggle Mode -->
+        <p class="text-center mt-8 text-sm text-slate-500">
+            <span id="toggle-hint">Already have an account?</span>
+            <button onclick="toggleMode()" class="text-indigo-400 font-bold hover:text-indigo-300 ml-1 transition-colors" id="toggle-btn">Sign In</button>
+        </p>
+    </div>
+
+    <script>
+        let isLogin = false; // Start on Sign Up mode by default
+
+        // Initialize view
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const forcedMode = urlParams.get('mode');
+            if (forcedMode === 'signup') isLogin = false;
+            else if (forcedMode === 'login' || forcedMode === 'signin') isLogin = true;
+            else isLogin = !!localStorage.getItem('scriptant_user');
+            
+            updateView();
+        });
+
+        function updateView() {
+            const container = document.getElementById('auth-container');
+            const subtitle = document.getElementById('auth-subtitle');
+            const submitText = document.getElementById('submit-text');
+            const toggleHint = document.getElementById('toggle-hint');
+            const toggleBtn = document.getElementById('toggle-btn');
+            const nameField = document.getElementById('name-field');
+            const forgotLink = document.getElementById('forgot-link');
+
+            // Add simple fade transition effect
+            container.style.opacity = '0';
+            
+            setTimeout(() => {
+                if (isLogin) {
+                    subtitle.innerText = "Enter your credentials to access the extraction suite.";
+                    submitText.innerText = "Sign In";
+                    toggleHint.innerText = "Don't have an account?";
+                    toggleBtn.innerText = "Sign Up";
+                    nameField.style.display = 'none';
+                    forgotLink.classList.remove('hidden');
+                    document.title = "Sign In | Scriptant Pro";
+                } else {
+                    subtitle.innerText = "Create your free account to start processing documents.";
+                    submitText.innerText = "Create Account";
+                    toggleHint.innerText = "Already have an account?";
+                    toggleBtn.innerText = "Sign In";
+                    nameField.style.display = 'block';
+                    forgotLink.classList.add('hidden');
+                    document.title = "Sign Up | Scriptant Pro";
+                }
+                container.style.opacity = '1';
+            }, 200);
+        }
+
+        function toggleMode() {
+            isLogin = !isLogin;
+            // Update URL query param without refreshing just for consistency
+            const newUrl = new URL(window.location);
+            newUrl.searchParams.set('mode', isLogin ? 'login' : 'signup');
+            window.history.pushState({}, '', newUrl);
+            
+            updateView();
+        }
+
+        document.getElementById('auth-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            const originalBtnHtml = btn.innerHTML;
+            
+            btn.disabled = true;
+            btn.innerHTML = `
+                <svg class="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span>Processing...</span>
+            `;
+
+            try {
+                if (!isLogin) {
+                    // SIGN UP PHASE
+                    const name = document.getElementById('user-fullname').value;
+                    const email = document.getElementById('user-email').value;
+                    const password = document.getElementById('user-password').value;
+                    
+                    const response = await fetch('/api/auth/register', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ full_name: name, email: email, password: password })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (!response.ok) {
+                        alert(data.detail || "Registration failed");
+                        btn.disabled = false;
+                        btn.innerHTML = originalBtnHtml;
+                        return;
+                    }
+                    
+                    // Do NOT auto login. Clear fields and swap to Login!
+                    document.getElementById('user-password').value = ""; // Clear password securely
+                    
+                    // Show success
+                    document.getElementById('success-alert').classList.remove('hidden');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    
+                    // Switch to Login Mode
+                    isLogin = true;
+                    const newUrl = new URL(window.location);
+                    newUrl.searchParams.set('mode', 'login');
+                    window.history.pushState({}, '', newUrl);
+                    updateView();
+                    
+                    btn.disabled = false;
+                    btn.innerHTML = originalBtnHtml;
+                    
+                } else {
+                    // LOGIN PHASE
+                    const email = document.getElementById('user-email').value;
+                    const password = document.getElementById('user-password').value;
+                    
+                    const response = await fetch('/api/auth/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email: email, password: password })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (!response.ok) {
+                        alert(data.detail || "Login failed - Invalid credentials");
+                        btn.disabled = false;
+                        btn.innerHTML = originalBtnHtml;
+                        return;
+                    }
+                    
+                    localStorage.setItem('access_token', data.access_token);
+                    localStorage.setItem('is_authenticated', 'true');
+                    
+                    // Dynamically set real user profile details from Postgres backend!
+                    const userProfile = { name: data.full_name || "Enterprise User", email: data.email || email };
+                    localStorage.setItem('scriptant_user', JSON.stringify(userProfile));
+                    
+                    window.location.href = '/app';
+                }
+            } catch (err) {
+                alert("Network connecting error. Please check if the server is running.");
+                btn.disabled = false;
+                btn.innerHTML = originalBtnHtml;
+            }
+        });
+    </script>
+</body>
+</html>

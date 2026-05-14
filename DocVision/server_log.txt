@@ -1,0 +1,88 @@
+C:\Users\vyshn\miniconda3\Lib\site-packages\requests\__init__.py:113: RequestsDependencyWarning: urllib3 (2.5.0) or chardet (7.1.0)/charset_normalizer (3.4.3) doesn't match a supported version!
+  warnings.warn(
+INFO:     Started server process [30948]
+INFO:     Waiting for application startup.
+DEBUG: src.shim applied fully (LangChain Fix Only).
+>>> CRITICAL: SRC.SHIM LOADED SUCCESSFULLY <<<
+>>> CRITICAL: LANGCHAIN.DOCSTORE.DOCUMENT VERIFIED <<<
+Server implementation starting...
+Loading AI Models in background (this may take 1-2 minutes)...
+INFO:     Application startup complete.
+ERROR:    [Errno 10048] error while attempting to bind on address ('0.0.0.0', 8000): [winerror 10048] only one usage of each socket address (protocol/network address/port) is normally permitted
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+Checking connectivity to the model hosters, this may take a while. To bypass this check, set `PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK` to `True`.
+INFO: Could not find files for the given pattern(s).
+C:\Users\vyshn\miniconda3\Lib\site-packages\paddle\utils\cpp_extension\extension_utils.py:712: UserWarning: No ccache found. Please be aware that recompiling all source files may be required. You can download and install ccache from: https://github.com/ccache/ccache/blob/master/doc/INSTALL.md
+  warnings.warn(warning_message)
+Creating model: ('PP-LCNet_x1_0_doc_ori', None)
+Model files already exist. Using cached files. To redownload, please delete the directory manually: `C:\Users\vyshn\.paddlex\official_models\PP-LCNet_x1_0_doc_ori`.
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+I0326 09:49:38.352461 24648 onednn_context.cc:81] oneDNN v3.6.2
+Creating model: ('UVDoc', None)
+Model files already exist. Using cached files. To redownload, please delete the directory manually: `C:\Users\vyshn\.paddlex\official_models\UVDoc`.
+Creating model: ('PP-LCNet_x1_0_textline_ori', None)
+Model files already exist. Using cached files. To redownload, please delete the directory manually: `C:\Users\vyshn\.paddlex\official_models\PP-LCNet_x1_0_textline_ori`.
+Creating model: ('PP-OCRv5_server_det', None)
+Model files already exist. Using cached files. To redownload, please delete the directory manually: `C:\Users\vyshn\.paddlex\official_models\PP-OCRv5_server_det`.
+Creating model: ('en_PP-OCRv5_mobile_rec', None)
+Model files already exist. Using cached files. To redownload, please delete the directory manually: `C:\Users\vyshn\.paddlex\official_models\en_PP-OCRv5_mobile_rec`.
+[2026-03-26 09:49:48,561] [   ERROR] base_events.py:1879 - Future exception was never retrieved
+future: <Future finished exception=UnicodeEncodeError('charmap', '\u274c Failed to load pipeline: A dependency error occurred during pipeline creation. Please refer to the installation documentation to ensure all required dependencies are installed.', 0, 1, 'character maps to <undefined>')>
+Traceback (most recent call last):
+  File "C:\Users\vyshn\AppData\Roaming\Python\Python313\site-packages\paddleocr\_pipelines\base.py", line 105, in _create_paddlex_pipeline
+    return create_pipeline(config=self._merged_paddlex_config, **kwargs)
+  File "C:\Users\vyshn\AppData\Roaming\Python\Python313\site-packages\paddlex\inference\pipelines\__init__.py", line 168, in create_pipeline
+    pipeline = BasePipeline.get(pipeline_name)(
+        config=config,
+    ...<5 lines>...
+        **kwargs,
+    )
+  File "C:\Users\vyshn\AppData\Roaming\Python\Python313\site-packages\paddlex\utils\deps.py", line 207, in _wrapper
+    require_extra(extra, obj_name=pipeline_name, alt=alt)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vyshn\AppData\Roaming\Python\Python313\site-packages\paddlex\utils\deps.py", line 200, in require_extra
+    raise DependencyError(msg)
+paddlex.utils.deps.DependencyError: `PP-StructureV3` requires additional dependencies. To install them, run `pip install "paddlex[ocr]==<PADDLEX_VERSION>"` if youÆre installing `paddlex` from an index, or `pip install -e "/path/to/PaddleX[ocr]"` if youÆre installing `paddlex` locally.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\vyshn\OneDrive\Desktop\DocVision\main.py", line 53, in init_pipeline
+    src.engines.init_engines()
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\vyshn\OneDrive\Desktop\DocVision\src\engines.py", line 81, in init_engines
+    raise e
+  File "C:\Users\vyshn\OneDrive\Desktop\DocVision\src\engines.py", line 73, in init_engines
+    layout_engine = PPStructure(
+        lang='en'
+    )
+  File "C:\Users\vyshn\AppData\Roaming\Python\Python313\site-packages\paddleocr\_pipelines\pp_structurev3.py", line 139, in __init__
+    super().__init__(**kwargs)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\vyshn\AppData\Roaming\Python\Python313\site-packages\paddleocr\_pipelines\base.py", line 67, in __init__
+    self.paddlex_pipeline = self._create_paddlex_pipeline()
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\vyshn\AppData\Roaming\Python\Python313\site-packages\paddleocr\_pipelines\base.py", line 107, in _create_paddlex_pipeline
+    raise RuntimeError(
+        "A dependency error occurred during pipeline creation. Please refer to the installation documentation to ensure all required dependencies are installed."
+    ) from e
+RuntimeError: A dependency error occurred during pipeline creation. Please refer to the installation documentation to ensure all required dependencies are installed.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\vyshn\miniconda3\Lib\concurrent\futures\thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "C:\Users\vyshn\OneDrive\Desktop\DocVision\main.py", line 62, in init_pipeline
+    print(f"\u274c Failed to load pipeline: {e}")
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vyshn\miniconda3\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u274c' in position 0: character maps to <undefined>
+Shutting down...
+>>> Initializing Global AI Engines...
+Loading PaddleOCR and PPStructure...
+DEBUG: Dynamic Patch applied to paddlex.repo_manager.core.initialize
+CRITICAL: Failed to initialize engines: A dependency error occurred during pipeline creation. Please refer to the installation documentation to ensure all required dependencies are installed.

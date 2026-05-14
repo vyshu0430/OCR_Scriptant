@@ -1,0 +1,36 @@
+# Virtual environments
+venv/
+backend/venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env
+
+# Build files
+dist/
+build/
+
+# Logs
+*.log
+
+# Large model files
+*.pth
+*.pt
+*.onnx
+
+venv/
+backend/venv/
+__pycache__/
+*.pyc
+.env
+.ipynb_checkpoints/

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Scriptant Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Outfit', 'sans-serif'] },
+                    colors: {
+                        void: '#020617',
+                        surface: '#0f172a',
+                        accent: '#2563eb',
+                        glass: 'rgba(255, 255, 255, 0.03)',
+                        glassBorder: 'rgba(255, 255, 255, 0.1)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background: #020617; color: #f8fafc; }
+        .glass { background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .sidebar-item:hover { background: rgba(255, 255, 255, 0.05); }
+        .sidebar-item.active { background: rgba(37, 99, 235, 0.1); border-left: 3px solid #2563eb; color: #fff; }
+        .aurora { position: fixed; width: 60vw; height: 60vw; border-radius: 50%; filter: blur(120px); opacity: 0.15; pointer-events: none; z-index: -1; }
+        .digital-twin-page { position: relative; background: white; box-shadow: 0 20px 50px rgba(0,0,0,0.3); overflow: hidden; transform-origin: top center; margin: 0 auto; }
+        .ocr-box { position: absolute; border: 1px solid rgba(37, 99, 235, 0.3); background: rgba(37, 99, 235, 0.05); pointer-events: none; }
+        .digital-text { position: absolute; color: #1e293b; font-family: 'Outfit', sans-serif; white-space: pre; line-height: 1.2; transform-origin: top left; }
+        .floating-toolbar { position: fixed; bottom: 30px; left: 50%; transform: translateX(-100px); z-index: 100; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="h-screen flex overflow-hidden">
+
+    <div class="aurora top-[-10%] right-[-10%] bg-blue-600"></div>
+    <div class="aurora bottom-[-10%] left-[-10%] bg-indigo-600"></div>
+
+    <!-- Sidebar -->
+    <aside class="w-72 glass border-r border-white/5 flex flex-col h-full z-20">
+        <div class="p-8">
+            <div class="flex items-center gap-3 mb-10">
+                <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-600/20">
+                    <i data-lucide="zap" class="w-6 h-6 text-white"></i>
+                </div>
+                <span class="text-xl font-black tracking-tight uppercase">Scriptant</span>
+            </div>
+
+            <button onclick="newExtraction()" class="w-full h-12 bg-white/5 border border-white/10 rounded-2xl flex items-center gap-3 px-5 text-sm font-bold hover:bg-white/10 transition-all mb-8">
+                <i data-lucide="plus" class="w-4 h-4 text-blue-500"></i>
+                New Extraction
+            </button>
+
+            <!-- Document Pages Navigation -->
+            <div id="pages-section" class="hidden mb-8">
+                <div class="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-4 ml-4">Document Pages</div>
+                <div id="pages-list" class="space-y-1">
+                    <!-- Pages items injected here -->
+                </div>
+            </div>
+
+            <nav class="space-y-2 mb-8">
+                <div class="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-4 ml-4">Main Menu</div>
+                <a href="#" class="sidebar-item active group flex items-center gap-4 px-5 py-3.5 rounded-2xl transition-all">
+                    <i data-lucide="layout-grid" class="w-5 h-5 opacity-70 group-hover:opacity-100"></i>
+                    <span class="font-bold">Dashboard</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="flex-1 overflow-y-auto px-4 py-4 scrollbar-hide">
+            <div class="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-4 ml-4">Recent Extractions</div>
+            <div id="history-list" class="space-y-1">
+                <!-- History items injected here -->
+            </div>
+        </div>
+
+        <div class="p-6 border-t border-white/5">
+            <div class="flex items-center gap-4 px-4 py-4 glass rounded-[1.5rem] relative">
+                <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-xs font-bold text-white" id="user-avatar">TU</div>
+                <div class="flex-1 overflow-hidden">
+                    <div class="text-sm font-black text-white truncate" id="user-name">Test User</div>
+                    <div class="text-[10px] text-slate-500 font-bold" id="user-credits">14 Credits Left</div>
+                </div>
+                <button onclick="signOut()" class="text-slate-500 hover:text-red-400 transition-colors">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Workspace -->
+    <main class="flex-1 relative flex flex-col min-w-0 h-full overflow-hidden">
+        <header class="h-20 flex items-center justify-between px-10 border-b border-white/5 z-10 bg-void/50 backdrop-blur-md">
+            <div class="flex items-center gap-4">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2"><i data-lucide="menu"></i></button>
+                <div class="text-sm font-bold text-slate-400" id="current-filename">No document selected</div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <div id="status-indicator" class="hidden flex items-center gap-2 px-4 py-2 bg-blue-500/10 border border-blue-500/20 rounded-full text-[10px] font-black text-blue-400 uppercase tracking-widest animate-pulse">
+                    <span class="w-2 h-2 bg-blue-500 rounded-full"></span>
+                    AI Analyzing...
+                </div>
+                <button id="download-btn" class="hidden flex items-center gap-2 h-10 px-6 rounded-xl bg-white/5 border border-white/10 text-xs font-bold hover:bg-white/10 transition-all">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    Export MD
+                </button>
+            </div>
+        </header>
+
+        <div id="workspace-content" class="flex-1 overflow-hidden flex relative">
+            
+            <!-- Initial View -->
+            <div id="dropzone-view" class="flex-1 flex flex-col items-center justify-center p-20">
+                <div class="text-center mb-12">
+                    <h1 class="text-7xl font-black text-white mb-6">Analyze <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-indigo-400">Everything.</span></h1>
+                    <p class="text-slate-500 max-w-lg mx-auto text-lg leading-relaxed">High-fidelity OCR for complex documents, math, and tables.</p>
+                </div>
+                <div id="drop-zone" class="w-full max-w-2xl aspect-[16/9] glass rounded-[3rem] border-2 border-dashed border-white/10 flex flex-col items-center justify-center gap-6 hover:border-blue-500/50 hover:bg-blue-500/[0.02] transition-all cursor-pointer group">
+                    <div class="w-20 h-20 bg-blue-600/10 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
+                        <i data-lucide="upload-cloud" class="w-8 h-8 text-blue-500"></i>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-lg font-black text-white mb-1">Drop document here</div>
+                        <div class="text-xs text-slate-500 font-bold uppercase tracking-widest">PDF, DOCX, PNG, JPG supported</div>
+                    </div>
+                    <input type="file" id="file-input" class="hidden" accept=".pdf,.png,.jpg,.jpeg">
+                </div>
+            </div>
+
+            <!-- Side-by-Side Result View -->
+            <div id="result-view" class="hidden flex-1 flex overflow-hidden bg-void/20">
+                <!-- Left: Original with OCR Boxes -->
+                <div class="w-1/2 border-r border-white/5 overflow-y-auto p-12 scrollbar-hide flex flex-col gap-12" id="source-pane">
+                    <!-- Page images with boxes injected here -->
+                </div>
+                <!-- Right: Digital Twin (Reconstructed) -->
+                <div class="w-1/2 overflow-y-auto p-12 scrollbar-hide flex flex-col gap-12" id="reconstructed-pane">
+                    <!-- Digital pages injected here -->
+                </div>
+            </div>
+
+            <!-- Floating Toolbar -->
+            <div id="floating-toolbar" class="hidden floating-toolbar glass border border-white/10 rounded-2xl p-2 flex items-center gap-2 shadow-2xl">
+                <button onclick="adjustZoom(-0.1)" class="p-3 hover:bg-white/5 rounded-xl transition-all"><i data-lucide="minus" class="w-4 h-4"></i></button>
+                <div class="px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest border-x border-white/5" id="zoom-level">100%</div>
+                <button onclick="adjustZoom(0.1)" class="p-3 hover:bg-white/5 rounded-xl transition-all"><i data-lucide="plus" class="w-4 h-4"></i></button>
+                <div class="w-[1px] h-6 bg-white/5 mx-1"></div>
+                <button onclick="toggleSideBySide()" class="p-3 hover:bg-blue-500/10 text-blue-400 rounded-xl transition-all"><i data-lucide="columns" class="w-4 h-4"></i></button>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+        let currentHistory = [];
+        let currentResult = null;
+        let zoom = 0.8;
+
+        if (!localStorage.getItem('token')) window.location.href = '/login';
+
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        dropZone.onclick = () => fileInput.click();
+        dropZone.ondragover = (e) => { e.preventDefault(); dropZone.classList.add('border-blue-500'); };
+        dropZone.ondrop = (e) => { e.preventDefault(); handleUpload(e.dataTransfer.files[0]); };
+        fileInput.onchange = (e) => handleUpload(e.target.files[0]);
+
+        async function handleUpload(file) {
+            if (!file) return;
+            document.getElementById('dropzone-view').classList.add('hidden');
+            document.getElementById('result-view').classList.remove('hidden');
+            document.getElementById('status-indicator').classList.remove('hidden');
+            document.getElementById('current-filename').textContent = file.name;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('/extract', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` },
+                    body: formData
+                });
+                currentResult = await response.json();
+                renderResult(currentResult);
+                fetchHistory();
+            } catch (err) { alert("Extraction failed."); }
+            document.getElementById('status-indicator').classList.add('hidden');
+        }
+
+        function renderResult(result) {
+            const sourcePane = document.getElementById('source-pane');
+            const reconPane = document.getElementById('reconstructed-pane');
+            const pageList = document.getElementById('pages-list');
+            const pagesSection = document.getElementById('pages-section');
+            
+            sourcePane.innerHTML = '';
+            reconPane.innerHTML = '';
+            pageList.innerHTML = '';
+            pagesSection.classList.remove('hidden');
+            document.getElementById('floating-toolbar').classList.remove('hidden');
+            document.getElementById('download-btn').classList.remove('hidden');
+
+            const pages = result.data || [];
+            pages.forEach((page, i) => {
+                // Sidebar Link
+                pageList.innerHTML += `
+                    <div onclick="scrollToPage(${i})" class="sidebar-item group flex items-center gap-3 px-5 py-2 rounded-xl cursor-pointer">
+                        <span class="text-[10px] font-bold text-slate-500">P. ${i+1}</span>
+                        <div class="h-1 flex-1 bg-white/5 rounded-full overflow-hidden">
+                            <div class="h-full bg-blue-500/30 w-[40%]"></div>
+                        </div>
+                    </div>
+                `;
+
+                // Source Page
+                const sourceContainer = document.createElement('div');
+                sourceContainer.id = `source-page-${i}`;
+                sourceContainer.className = 'digital-twin-page shadow-2xl';
+                sourceContainer.style.width = `${page.width}px`;
+                sourceContainer.style.height = `${page.height}px`;
+                sourceContainer.style.transform = `scale(${zoom})`;
+                sourceContainer.innerHTML = `<img src="${page.image}" class="w-full h-full opacity-100">`;
+                
+                // Add Boxes
+                page.blocks.forEach(block => {
+                    const b = block.bbox;
+                    sourceContainer.innerHTML += `<div class="ocr-box" style="left:${b[0]}px; top:${b[1]}px; width:${b[2]-b[0]}px; height:${b[3]-b[1]}px"></div>`;
+                });
+                sourcePane.appendChild(sourceContainer);
+
+                // Digital Twin Page
+                const twinContainer = document.createElement('div');
+                twinContainer.id = `twin-page-${i}`;
+                twinContainer.className = 'digital-twin-page';
+                twinContainer.style.width = `${page.width}px`;
+                twinContainer.style.height = `${page.height}px`;
+                twinContainer.style.transform = `scale(${zoom})`;
+                
+                // Sort blocks so images are rendered FIRST (background layer)
+                const sortedBlocks = [...page.blocks].sort((a, b) => {
+                    if (a.type === 'image' && b.type !== 'image') return -1;
+                    if (a.type !== 'image' && b.type === 'image') return 1;
+                    return 0;
+                });
+
+                sortedBlocks.forEach(block => {
+                    const b = block.bbox;
+                    const el = document.createElement('div');
+                    el.className = 'digital-text';
+                    el.style.left = `${b[0]}px`;
+                    el.style.top = `${b[1]}px`;
+                    el.style.width = `${b[2]-b[0]}px`;
+                    el.style.height = `${b[3]-b[1]}px`;
+                    el.style.zIndex = block.type === 'image' ? '1' : '10';
+                    
+                    if (block.type === 'table') {
+                        el.innerHTML = block.html;
+                        el.style.background = 'white';
+                    } else if (block.type === 'equation') {
+                        el.innerHTML = `<div class="p-2 border border-blue-500/10 bg-blue-500/5 rounded text-[10px] font-mono">$$ ${block.latex} $$</div>`;
+                    } else if (block.type === 'image') {
+                        const blockWidth = b[2] - b[0];
+                        el.innerHTML = `<img src="${block.content}" class="w-full h-full object-contain ${blockWidth > 200 ? 'opacity-20' : 'opacity-100'}">`;
+                    } else {
+                        el.textContent = block.content || '';
+                        el.style.fontSize = `${(b[3]-b[1])*0.75}px`;
+                    }
+                    twinContainer.appendChild(el);
+                });
+                reconPane.appendChild(twinContainer);
+            });
+            lucide.createIcons();
+        }
+
+        function scrollToPage(i) {
+            document.getElementById(`source-page-${i}`).scrollIntoView({ behavior: 'smooth' });
+            document.getElementById(`twin-page-${i}`).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function adjustZoom(delta) {
+            zoom = Math.max(0.2, Math.min(1.5, zoom + delta));
+            document.getElementById('zoom-level').textContent = `${Math.round(zoom * 100)}%`;
+            renderResult(currentResult);
+        }
+
+        async function fetchHistory() {
+            try {
+                const response = await fetch('/api/history', {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                });
+                currentHistory = await response.json();
+                const list = document.getElementById('history-list');
+                list.innerHTML = currentHistory.map((item, idx) => `
+                    <div onclick="showExtraction(${idx})" class="sidebar-item group flex items-center gap-3 px-5 py-3 rounded-xl cursor-pointer hover:bg-white/5 transition-all">
+                        <i data-lucide="file-text" class="w-4 h-4 text-slate-500"></i>
+                        <div class="flex-1 overflow-hidden">
+                            <div class="text-[11px] font-bold text-slate-300 truncate">${item.filename}</div>
+                            <div class="text-[9px] text-slate-600 font-black uppercase tracking-tighter">${item.date}</div>
+                        </div>
+                    </div>
+                `).join('');
+                lucide.createIcons();
+            } catch (err) {}
+        }
+
+        function showExtraction(idx) {
+            currentResult = currentHistory[idx].data;
+            document.getElementById('dropzone-view').classList.add('hidden');
+            document.getElementById('result-view').classList.remove('hidden');
+            document.getElementById('current-filename').textContent = currentHistory[idx].filename;
+            renderResult(currentResult);
+        }
+
+        function signOut() { localStorage.clear(); window.location.href = '/login'; }
+        function newExtraction() { window.location.reload(); }
+
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        document.getElementById('user-name').textContent = user.name || 'User';
+        document.getElementById('user-avatar').textContent = (user.name || 'U').split(' ').map(n=>n[0]).join('').toUpperCase();
+        fetchHistory();
+    </script>
+</body>
+</html>

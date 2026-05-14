@@ -1,0 +1,159 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 220 25% 10%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 220 25% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 25% 10%;
+
+    --primary: 224 70% 25%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 220 25% 10%;
+
+    --muted: 210 30% 96%;
+    --muted-foreground: 215 16% 47%;
+
+    --accent: 224 70% 95%;
+    --accent-foreground: 224 70% 35%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 224 70% 25%;
+
+    --radius: 0.5rem;
+
+    /* Custom Mathpix tokens */
+    --hero-bg: 224 40% 98%;
+    --section-alt: 224 40% 97%;
+    --blue-light: 224 50% 95%;
+    --nav-height: 64px;
+    --gradient-hero: linear-gradient(135deg, hsl(224 70% 25%), hsl(224 60% 40%));
+    --shadow-card: 0 4px 24px -4px hsl(224 70% 25% / 0.12);
+    --shadow-lg: 0 20px 60px -12px hsl(220 25% 10% / 0.15);
+    
+    /* Brand Tokens - Light Navy and White */
+    --brand-primary: 210 50% 36%; /* #2E5A88 */
+    --byc-teal: var(--brand-primary);
+    --primary: var(--brand-primary);
+    --byc-lavender: 210 20% 98%; /* Very light grey/blue instead of lavender */
+    --byc-accent: var(--brand-primary);
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer utilities {
+  .text-gradient-blue {
+    background: var(--gradient-hero);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .bg-hero {
+    background-color: hsl(var(--hero-bg));
+  }
+
+  .bg-section-alt {
+    background-color: hsl(var(--section-alt));
+  }
+
+  .bg-blue-light {
+    background-color: hsl(var(--blue-light));
+  }
+
+  .shadow-card {
+    box-shadow: var(--shadow-card);
+  }
+
+  .shadow-lg-custom {
+    box-shadow: var(--shadow-lg);
+  }
+
+  .bg-byc-lavender {
+    background-color: hsl(var(--byc-lavender));
+  }
+
+  .text-byc-teal {
+    color: hsl(var(--byc-teal));
+  }
+
+  .bg-byc-teal {
+    background-color: hsl(var(--byc-teal));
+  }
+
+  .text-glow-brand {
+    text-shadow: 0 0 15px hsla(var(--brand-primary), 0.4);
+  }
+
+  .glass-card {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  @keyframes marquee {
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(-100%); }
+  }
+
+  @keyframes marquee2 {
+    0% { transform: translateX(100%); }
+    100% { transform: translateX(0%); }
+  }
+
+  @keyframes spin-slow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .animate-marquee {
+    animation: marquee 40s linear infinite;
+  }
+
+  .animate-marquee2 {
+    animation: marquee2 40s linear infinite;
+  }
+
+  .animate-spin-slow {
+    animation: spin-slow 20s linear infinite;
+  }
+}

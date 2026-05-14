@@ -1,0 +1,461 @@
+/* Professional Overrides */
+
+/* Scrollbar styling for webkit */
+.scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 99px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* Glass Panels */
+.glass-card {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.01) 100%);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+}
+
+/* Typography Enhancements */
+body {
+    font-family: 'Outfit', sans-serif;
+}
+
+.prose h1,
+.prose h2,
+.prose h3 {
+    font-family: 'Outfit', sans-serif;
+    color: #f8fafc;
+    font-weight: 700;
+}
+
+.prose p {
+    color: #cbd5e1;
+    line-height: 1.7;
+}
+
+/* Animations */
+@keyframes slideUpFade {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-slide-up {
+    animation: slideUpFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ChatGPT Layout Styles */
+#sidebar {
+    background-color: #050510;
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+}
+
+#sidebar .history-item:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.new-chat-btn {
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.2s ease;
+}
+
+.new-chat-btn:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Sidebar Scrollbar */
+#sidebar *::-webkit-scrollbar {
+    width: 4px;
+}
+
+#sidebar *::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+}
+
+/* Table Styling */
+.modern-table-container {
+    overflow-x: auto;
+    border-radius: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: rgba(0, 0, 0, 0.2);
+}
+
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.875rem;
+}
+
+th {
+    background: rgba(255, 255, 255, 0.05);
+    font-weight: 600;
+    color: #fff;
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+td {
+    padding: 1rem;
+    color: #94a3b8;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+    transition: background 0.2s;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+tr:hover td {
+    background: rgba(255, 255, 255, 0.02);
+    color: #fff;
+}
+
+/* Math Block */
+.math-block {
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    position: relative;
+    overflow: hidden;
+}
+
+.math-block::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0.25rem;
+    height: 100%;
+    background: #6366f1;
+}
+
+/* Selection */
+::selection {
+    background: rgba(99, 102, 241, 0.3);
+    color: white;
+}
+
+/* Side-by-Side Panes */
+#source-pane,
+#extraction-pane {
+    scroll-behavior: smooth;
+}
+
+#source-pane {
+    background: #020617;
+    /* Even darker for contrast */
+}
+
+/* Source Document Images */
+.source-page-container {
+    background: white;
+    border-radius: 4px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+    margin-bottom: 2rem;
+    overflow: hidden;
+}
+
+.source-page-image {
+    width: 100%;
+    display: block;
+}
+
+/* Scrollbar customization for dual panes */
+#source-pane::-webkit-scrollbar,
+#extraction-pane::-webkit-scrollbar {
+    width: 6px;
+}
+
+#source-pane::-webkit-scrollbar-thumb,
+#extraction-pane::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+#source-pane::-webkit-scrollbar-thumb:hover,
+#extraction-pane::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+#extraction-pane {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: auto; /* Allow horizontal scroll if card is too wide */
+    transition: all 0.3s ease;
+    padding: 2rem;
+}
+
+#extracted-content-blocks {
+    padding: 2rem 0 !important;
+    margin: 0 auto !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    max-width: none !important;
+    width: 100%;
+}
+
+/* Digital Twin Card - Final Perfect Calibration */
+.digital-page-card {
+    aspect-ratio: 1 / 1.4142;
+    /* Standard A4 Aspect Ratio */
+    width: 95%;
+    /* Responsive width */
+    max-width: 1000px;
+    background-color: #ffffff;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    margin: 0 auto;
+    container-type: inline-size;
+    /* ESSENTIAL for cqw */
+    border: 1px solid #e2e8f0;
+}
+
+/* THE ULTIMATE RESET FOR DOCUMENT ACCURACY */
+.digital-page-card .document-block {
+    position: absolute;
+    color: #000000 !important;
+    font-family: 'Lora', 'Georgia', serif !important;
+    font-weight: 500 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1.15 !important;
+    overflow: visible;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    z-index: 100 !important;
+    /* Ensure it is above any other card elements */
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+.digital-page-card .block-header {
+    border-bottom: 0.5px solid #000;
+    margin-bottom: 2px !important;
+}
+
+.digital-page-card .document-block * {
+    margin: 0 !important;
+    padding: 0 !important;
+    color: inherit !important;
+    font-family: inherit !important;
+    line-height: inherit !important;
+}
+
+/* Ensure no Tailwind 'prose' styles interfere */
+.digital-page-card .document-block * {
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-family: inherit !important;
+    line-height: inherit !important;
+    text-decoration: none !important;
+}
+
+.digital-page-card .document-block p {
+    text-align: left;
+    white-space: pre-wrap;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+}
+
+/* Special Case: Centered Titles */
+.digital-page-card .block-title {
+    text-align: center;
+    width: 100%;
+}
+
+.digital-page-card .block-title p {
+    text-align: center;
+}
+
+/* Special Case: Section Headers */
+.digital-page-card .block-header {
+    font-weight: 700 !important;
+    border-bottom: 1px solid #000;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 4px;
+}
+
+
+
+/* Figure / Diagram Styling */
+.diagram-frame {
+    background: #fdfdfd;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+}
+
+.diagram-frame:hover {
+    border-color: rgba(99, 102, 241, 0.3);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.05);
+}
+
+.diagram-label {
+    position: absolute;
+    bottom: -1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.65rem;
+    color: #94a3b8;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \ Liberation Mono\, \Courier New\, monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.group:hover .diagram-label {
+    opacity: 1;
+}
+
+/* --- Layout Visualization Overlays --- */
+.layout-box {
+    position: absolute;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    pointer-events: auto;
+    /* Allow hovering */
+    transition: all 0.2s ease;
+    z-index: 10;
+}
+
+.layout-box:hover {
+    background: rgba(255, 255, 255, 0.1);
+    z-index: 20;
+}
+
+/* Color Variants */
+.layout-box-text {
+    border-color: rgba(99, 102, 241, 0.3);
+    /* Cobalt */
+}
+
+.layout-box-title {
+    border-color: rgba(168, 85, 247, 0.5);
+    /* Purple */
+    border-width: 2px;
+}
+
+.layout-box-table {
+    border-color: rgba(16, 185, 129, 0.6);
+    /* Emerald */
+    background: rgba(16, 185, 129, 0.05);
+}
+
+.layout-box-figure {
+    border-color: rgba(249, 115, 22, 0.6);
+    /* Orange */
+    background: rgba(249, 115, 22, 0.05);
+}
+
+.layout-box-equation {
+    border-color: rgba(236, 72, 153, 0.6);
+    /* Pink */
+}
+
+/* Label styling */
+.layout-label {
+    position: absolute;
+    top: -1.2em;
+    left: 0;
+    max-width: 200px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: inherit;
+    background-color: inherit;
+    /* Fallback */
+
+    font-size: 0.65rem;
+    font-weight: bold;
+    color: white;
+    padding: 0 4px;
+    border-radius: 2px;
+    opacity: 0;
+    transform: translateY(5px);
+    transition: all 0.2s;
+    pointer-events: none;
+    text-shadow: 0 1px 2px black;
+}
+
+/* Inherit background color for labels from box border color for consistency (hacky but works) */
+.layout-box-text .layout-label {
+    background: rgba(99, 102, 241, 0.9);
+}
+
+.layout-box-table .layout-label {
+    background: rgba(16, 185, 129, 0.9);
+}
+
+.layout-box-figure .layout-label {
+    background: rgba(249, 115, 22, 0.9);
+}
+
+.layout-box-equation .layout-label {
+    background: rgba(236, 72, 153, 0.9);
+}
+
+.layout-box:hover .layout-label {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Sidebar Toggle Transitions */
+#sidebar.sidebar-hidden {
+    width: 0 !important;
+    margin-left: 0 !important;
+    border-right-width: 0 !important;
+    opacity: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+}
+
+#sidebar {
+    transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, margin 0.3s ease;
+    overflow-x: hidden;
+}
+
+#sidebar>* {
+    min-width: 18rem;
+    /* Keep content rigid so it doesn't wrap while collapsing */
+}

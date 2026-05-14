@@ -1,0 +1,45 @@
+# Document Extraction & OCR
+python-doctr[pytorch]
+langdetect
+easyocr
+# ... existing requirements ...
+fastapi>=0.109.0
+uvicorn>=0.27.0
+python-multipart>=0.0.6
+pymupdf>=1.25.1
+# PaddleOCR Stable stack
+paddlepaddle
+paddleocr>=2.7.0
+paddlex[ocr]
+# Math OCR
+# pix2tex[gui] # Note: May require Rust for build on Py3.13. Uncomment if Visual Studio Tools are installed.
+nougat-ocr
+sentencepiece
+# Image Processing
+opencv-python-headless
+pillow
+numpy
+scipy
+pandas
+camelot-py[cv]
+# Object Detection (Tables/Diagrams)
+ultralytics>=8.0.0
+torch
+torchvision
+timm
+# VLM Support (PaliGemma/Transformers)
+transformers>=4.41.0
+accelerate
+bitsandbytes
+# Native Docx
+python-docx
+docx2pdf
+# Exporting
+markdown2
+# Utilities
+langchain-community
+# App Infrastructure (Missing earlier)
+sqlalchemy
+psycopg2-binary
+PyJWT
+bcrypt

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentication | Scriptant Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Outfit', 'sans-serif'] },
+                    colors: {
+                        primary: '#2563eb',
+                        accent: '#0ea5e9',
+                        bgStart: '#f8fafc',
+                        bgEnd: '#eff6ff',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%); min-height: 100vh; overflow-x: hidden; }
+        .glass-card { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.5); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.05); }
+        .input-field { background: #ffffff; border: 1px solid #e2e8f0; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .input-field:focus { border-color: #2563eb; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1); outline: none; }
+        .btn-primary { background: #2563eb; color: white; transition: all 0.3s ease; box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.2); }
+        .btn-primary:hover { background: #1d4ed8; transform: translateY(-2px); box-shadow: 0 20px 25px -5px rgba(37, 99, 235, 0.3); }
+        .floating-shape { position: fixed; border-radius: 50%; filter: blur(80px); z-index: -1; opacity: 0.5; }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4">
+
+    <!-- Decorative Shapes -->
+    <div class="floating-shape w-96 h-96 bg-blue-100 top-[-10%] right-[-10%]"></div>
+    <div class="floating-shape w-80 h-80 bg-sky-100 bottom-[-10%] left-[-10%]"></div>
+
+    <div class="w-full max-w-6xl h-[700px] flex glass-card rounded-[3rem] overflow-hidden">
+        
+        <!-- Left Panel: Illustration/Welcome -->
+        <div class="hidden lg:flex w-5/12 bg-gradient-to-br from-blue-600 to-indigo-700 p-16 flex-col justify-between relative overflow-hidden">
+            <div class="absolute inset-0 opacity-10">
+                <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <path d="M0 0 L100 100 M100 0 L0 100" stroke="white" stroke-width="0.5"/>
+                </svg>
+            </div>
+            
+            <div class="z-10">
+                <div class="flex items-center gap-3 mb-10">
+                    <div class="w-10 h-10 bg-white/20 backdrop-blur-md rounded-xl flex items-center justify-center border border-white/30">
+                        <i data-lucide="zap" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <span class="text-xl font-black text-white tracking-tight">SCRIPTANT</span>
+                </div>
+                <h1 class="text-5xl font-black text-white leading-[1.1] mb-6">Welcome <br>to the <span class="text-blue-200">Future.</span></h1>
+                <p class="text-blue-100 text-lg font-medium leading-relaxed max-w-xs">Intelligent document extraction powered by state-of-the-art AI.</p>
+            </div>
+
+            <div class="z-10">
+                <div class="flex items-center gap-4 p-4 bg-white/10 backdrop-blur-md rounded-2xl border border-white/20">
+                    <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-blue-600 font-bold">AI</div>
+                    <div>
+                        <div class="text-xs font-bold text-blue-200 uppercase tracking-widest mb-1">New Feature</div>
+                        <div class="text-sm font-bold text-white">Digital Twin Extraction Active</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel: Forms -->
+        <div class="flex-1 bg-white p-12 lg:p-20 overflow-y-auto scrollbar-hide relative">
+            
+            <!-- Back Button -->
+            <a href="/" class="absolute top-8 left-8 lg:top-12 lg:left-12 flex items-center gap-2 text-slate-400 hover:text-blue-600 transition-colors group">
+                <i data-lucide="arrow-left" class="w-4 h-4 group-hover:-translate-x-1 transition-transform"></i>
+                <span class="text-xs font-black uppercase tracking-widest">Back to Home</span>
+            </a>
+
+            <div class="max-w-md mx-auto mt-8 lg:mt-0">
+                
+                <!-- Form Header -->
+                <div class="mb-12">
+                    <h2 id="form-title" class="text-3xl font-black text-slate-900 mb-2">Sign In</h2>
+                    <p id="form-subtitle" class="text-slate-500 font-medium">Enter your credentials to access your dashboard.</p>
+                </div>
+
+                <form id="auth-form" class="space-y-6">
+                    <div id="full-name-container" class="hidden space-y-2">
+                        <label class="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">Full Name</label>
+                        <div class="relative">
+                            <i data-lucide="user" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"></i>
+                            <input type="text" id="full_name" placeholder="John Doe" class="input-field w-full h-14 rounded-2xl pl-12 pr-4 font-bold text-slate-900">
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">Email Address</label>
+                        <div class="relative">
+                            <i data-lucide="mail" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"></i>
+                            <input type="email" id="email" required placeholder="name@example.com" class="input-field w-full h-14 rounded-2xl pl-12 pr-4 font-bold text-slate-900">
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between ml-1">
+                            <label class="text-xs font-black text-slate-400 uppercase tracking-widest">Password</label>
+                            <a href="#" class="text-[10px] font-black text-blue-600 uppercase tracking-widest hover:underline">Forgot?</a>
+                        </div>
+                        <div class="relative">
+                            <i data-lucide="lock" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"></i>
+                            <input type="password" id="password" required placeholder="••••••••" class="input-field w-full h-14 rounded-2xl pl-12 pr-4 font-bold text-slate-900">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary w-full h-14 rounded-2xl font-black text-lg mt-8 flex items-center justify-center gap-3">
+                        <span id="btn-text">Sign In</span>
+                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                </form>
+
+                <!-- Toggle Mode -->
+                <div class="mt-10 pt-10 border-t border-slate-100 text-center">
+                    <p id="toggle-text" class="text-slate-500 font-bold">Don't have an account?</p>
+                    <button onclick="toggleMode()" id="toggle-btn" class="mt-2 text-blue-600 font-black uppercase tracking-widest text-sm hover:text-blue-700 transition-colors">Create Account</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        let mode = 'login';
+
+        // Check URL for initial mode
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('mode') === 'signup') toggleMode();
+
+        function toggleMode() {
+            mode = mode === 'login' ? 'signup' : 'login';
+            const isLogin = mode === 'login';
+            
+            document.getElementById('form-title').textContent = isLogin ? 'Sign In' : 'Create Account';
+            document.getElementById('form-subtitle').textContent = isLogin ? 'Enter your credentials to access your dashboard.' : 'Join Scriptant Pro and start extracting documents today.';
+            document.getElementById('full-name-container').classList.toggle('hidden', isLogin);
+            document.getElementById('btn-text').textContent = isLogin ? 'Sign In' : 'Sign Up';
+            document.getElementById('toggle-text').textContent = isLogin ? "Don't have an account?" : "Already have an account?";
+            document.getElementById('toggle-btn').textContent = isLogin ? 'Create Account' : 'Sign In instead';
+            
+            // Required attribute toggle
+            document.getElementById('full_name').required = !isLogin;
+        }
+
+        document.getElementById('auth-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const full_name = document.getElementById('full_name').value;
+
+            const endpoint = mode === 'login' ? '/api/auth/login' : '/api/auth/register';
+            const payload = mode === 'login' ? { email, password } : { email, password, full_name };
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    localStorage.setItem('token', data.access_token);
+                    localStorage.setItem('user', JSON.stringify({ name: data.full_name || full_name, email }));
+                    // Use replace to ensure the browser doesn't try to go 'back' to the login form
+                    window.location.replace('/app');
+                } else {
+                    alert(data.detail || "Authentication failed");
+                }
+            } catch (err) {
+                alert("Server error. Please try again.");
+            }
+        };
+    </script>
+</body>
+</html>

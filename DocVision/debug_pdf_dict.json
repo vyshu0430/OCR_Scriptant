@@ -1,0 +1,470 @@
+[
+  {
+    "bbox": [
+      185.99899291992188,
+      53.92412185668945,
+      387.6775207519531,
+      71.1395263671875
+    ],
+    "text": "Musalamadugu Vyshnavi"
+  },
+  {
+    "bbox": [
+      227.86898803710938,
+      73.91032409667969,
+      345.8069763183594,
+      85.86551666259766
+    ],
+    "text": "Senior Undergraduate"
+  },
+  {
+    "bbox": [
+      174.19898986816406,
+      90.00076293945312,
+      399.47979736328125,
+      98.9671630859375
+    ],
+    "text": "Vignan\u2019s Foundation for Science, Technology & Research"
+  },
+  {
+    "bbox": [
+      55.91499328613281,
+      103.23433685302734,
+      219.43112182617188,
+      113.19693756103516
+    ],
+    "text": "vyshnavimusalamadugu@gmail.com"
+  },
+  {
+    "bbox": [
+      231.88436889648438,
+      103.23433685302734,
+      237.9217071533203,
+      113.19693756103516
+    ],
+    "text": "|"
+  },
+  {
+    "bbox": [
+      250.3749542236328,
+      103.23433685302734,
+      319.5053405761719,
+      113.19693756103516
+    ],
+    "text": "+91-7981930108"
+  },
+  {
+    "bbox": [
+      331.9585876464844,
+      103.23433685302734,
+      337.99591064453125,
+      113.19693756103516
+    ],
+    "text": "|"
+  },
+  {
+    "bbox": [
+      350.44915771484375,
+      103.23433685302734,
+      517.760986328125,
+      113.19693756103516
+    ],
+    "text": "musalamadugu-vyshnavi-887046304/"
+  },
+  {
+    "bbox": [
+      57.53300094604492,
+      125.68936157226562,
+      114.48757934570312,
+      134.65576171875
+    ],
+    "text": "EDUCATION"
+  },
+  {
+    "bbox": [
+      53.487998962402344,
+      144.0462188720703,
+      269.826171875,
+      154.10592651367188
+    ],
+    "text": "\u2022 B.Tech in Computer Science and Engineering"
+  },
+  {
+    "bbox": [
+      64.50699615478516,
+      156.0983428955078,
+      314.8173828125,
+      166.06094360351562
+    ],
+    "text": "Vignan\u2019s Foundation for Science, Technology & Research"
+  },
+  {
+    "bbox": [
+      484.2619934082031,
+      155.92564392089844,
+      534.0750732421875,
+      165.88824462890625
+    ],
+    "text": "2022 \u2013 2026"
+  },
+  {
+    "bbox": [
+      64.50698852539062,
+      167.9562530517578,
+      146.52821350097656,
+      178.01596069335938
+    ],
+    "text": "Current CGPA: 7.2"
+  },
+  {
+    "bbox": [
+      57.53300094604492,
+      189.69937133789062,
+      147.4390869140625,
+      198.665771484375
+    ],
+    "text": "TECHNICAL SKILLS"
+  },
+  {
+    "bbox": [
+      53.487998962402344,
+      209.4672393798828,
+      251.613525390625,
+      219.52694702148438
+    ],
+    "text": "\u2022 Programming Languages: Python, C, Java"
+  },
+  {
+    "bbox": [
+      53.48799133300781,
+      225.3742218017578,
+      283.9831848144531,
+      235.43392944335938
+    ],
+    "text": "\u2022 Web Development: HTML, CSS, Node.js, React.js"
+  },
+  {
+    "bbox": [
+      53.48798370361328,
+      241.2812042236328,
+      330.43798828125,
+      251.34091186523438
+    ],
+    "text": "\u2022 Tools: Git, Jupyter Notebook, MongoDB, VSCode, PyCharm"
+  },
+  {
+    "bbox": [
+      53.48798370361328,
+      257.18817138671875,
+      254.4829864501953,
+      267.2478942871094
+    ],
+    "text": "\u2022 Others: Machine Learning, Deep Learning."
+  },
+  {
+    "bbox": [
+      57.53300094604492,
+      279.7403259277344,
+      103.85342407226562,
+      288.70672607421875
+    ],
+    "text": "PROJECTS"
+  },
+  {
+    "bbox": [
+      53.487998962402344,
+      298.005615234375,
+      358.28302001953125,
+      308.1408996582031
+    ],
+    "text": "\u2022 Estimation of crop yield based on seed quality [Machine Learning]"
+  },
+  {
+    "bbox": [
+      457.14190673828125,
+      298.005615234375,
+      534.0731811523438,
+      307.96820068359375
+    ],
+    "text": "jan 2024-Apr 2024"
+  },
+  {
+    "bbox": [
+      76.46200561523438,
+      310.4798278808594,
+      534.0802001953125,
+      321.2129211425781
+    ],
+    "text": "\u25e6Developed a machine learning model to estimate crop yield based on seed quality parameters, achiev-"
+  },
+  {
+    "bbox": [
+      86.42501831054688,
+      323.205322265625,
+      481.82073974609375,
+      333.16790771484375
+    ],
+    "text": "ing accurate predictions and insights for optimizing seed selection and crop management."
+  },
+  {
+    "bbox": [
+      53.48801803588867,
+      336.3226318359375,
+      233.85069274902344,
+      346.4579162597656
+    ],
+    "text": "\u2022 License Plate Detector [Deep Learning]"
+  },
+  {
+    "bbox": [
+      452.53973388671875,
+      336.3226318359375,
+      534.07373046875,
+      346.28521728515625
+    ],
+    "text": "Dec 2024-Mar 2025"
+  },
+  {
+    "bbox": [
+      76.46202087402344,
+      350.2148132324219,
+      534.075439453125,
+      360.9479064941406
+    ],
+    "text": "\u25e6I developed a License Plate Detector using deep learning techniques.The system uses the YOLOv8"
+  },
+  {
+    "bbox": [
+      86.425048828125,
+      362.8431701660156,
+      534.0758666992188,
+      372.90289306640625
+    ],
+    "text": "model to accurately identify and extract license plates from images or video.It involves preprocessing,"
+  },
+  {
+    "bbox": [
+      86.425048828125,
+      374.79815673828125,
+      378.2288818359375,
+      384.8578796386719
+    ],
+    "text": "model training, and real-time detection for efficient performance."
+  },
+  {
+    "bbox": [
+      53.48802185058594,
+      388.0126037597656,
+      262.822509765625,
+      398.14788818359375
+    ],
+    "text": "\u2022 OD Tracking System [Full stack development]"
+  },
+  {
+    "bbox": [
+      451.70343017578125,
+      388.0126037597656,
+      531.5836181640625,
+      397.9751892089844
+    ],
+    "text": "Dec 2025-Apr 2025"
+  },
+  {
+    "bbox": [
+      76.4620132446289,
+      407.55780029296875,
+      534.0728149414062,
+      418.2908935546875
+    ],
+    "text": "\u25e6The OD Tracking System is a web application designed to manage and track student on-duty"
+  },
+  {
+    "bbox": [
+      86.42501831054688,
+      420.2832946777344,
+      534.0746459960938,
+      430.2458801269531
+    ],
+    "text": "requests efficiently.Students can submit OD requests by uploading event details and certificates, while"
+  },
+  {
+    "bbox": [
+      86.42501831054688,
+      432.23828125,
+      279.530029296875,
+      442.20086669921875
+    ],
+    "text": "admins review and update request statuses."
+  },
+  {
+    "bbox": [
+      76.46202087402344,
+      451.6097717285156,
+      534.0746459960938,
+      462.2457580566406
+    ],
+    "text": "\u25e6The system supports category-based registration (like NSS, NCC, SAC, etc.) and shows real-time"
+  },
+  {
+    "bbox": [
+      86.42501831054688,
+      464.2391357421875,
+      534.07421875,
+      474.2988586425781
+    ],
+    "text": "status updates. It also includes admin dashboards with visual stats like pie charts to monitor OD"
+  },
+  {
+    "bbox": [
+      86.42501831054688,
+      476.291259765625,
+      247.25115966796875,
+      486.25384521484375
+    ],
+    "text": "approvals and student participation."
+  },
+  {
+    "bbox": [
+      42.5890007019043,
+      497.0943298339844,
+      188.53509521484375,
+      506.06072998046875
+    ],
+    "text": "POSITIONS OF RESPONSIBILITY"
+  },
+  {
+    "bbox": [
+      53.487998962402344,
+      515.4521484375,
+      328.3265380859375,
+      525.5119018554688
+    ],
+    "text": "\u2022 Core Organizer, Mahotsav \u2013 National Level Youth Festival"
+  },
+  {
+    "bbox": [
+      76.46199798583984,
+      533.519775390625,
+      534.078857421875,
+      544.2529296875
+    ],
+    "text": "\u25e6Contributed as a Volunteer (1st year), Coordinator (2nd year), and Core Organizer (3rd year), actively"
+  },
+  {
+    "bbox": [
+      86.42498779296875,
+      546.2462768554688,
+      239.7891845703125,
+      556.2089233398438
+    ],
+    "text": "managing planning and execution."
+  },
+  {
+    "bbox": [
+      53.48798751831055,
+      564.89013671875,
+      266.48870849609375,
+      574.9498901367188
+    ],
+    "text": "\u2022 Secretary \u2013 PR & Digital Media, Sports Club"
+  },
+  {
+    "bbox": [
+      76.46199035644531,
+      582.9588012695312,
+      534.0704956054688,
+      593.6919555664062
+    ],
+    "text": "\u25e6Led outreach for institute sports contingents through social media campaigns, content creation, and"
+  },
+  {
+    "bbox": [
+      86.42498779296875,
+      595.6842651367188,
+      182.56405639648438,
+      605.6469116210938
+    ],
+    "text": "event documentation."
+  },
+  {
+    "bbox": [
+      76.46199035644531,
+      609.6707763671875,
+      534.0745849609375,
+      620.4039306640625
+    ],
+    "text": "\u25e6Promoted inter- and intra-college sports events and maintained engagement through digital platforms."
+  },
+  {
+    "bbox": [
+      53.48798751831055,
+      629.086181640625,
+      321.5918273925781,
+      639.1459350585938
+    ],
+    "text": "\u2022 Core Team Member \u2013 VCode, CSE Department Tech Fest"
+  },
+  {
+    "bbox": [
+      76.46199035644531,
+      647.15478515625,
+      499.12579345703125,
+      657.887939453125
+    ],
+    "text": "\u25e6Organized and promoted sports events, ensuring smooth coordination and effective publicity."
+  },
+  {
+    "bbox": [
+      57.53300094604492,
+      670.1622924804688,
+      288.0860290527344,
+      679.1287231445312
+    ],
+    "text": "EXTRA-CURRICULAR ACHIEVEMENTS/ACTIVITIES"
+  },
+  {
+    "bbox": [
+      53.487998962402344,
+      689.93017578125,
+      436.21075439453125,
+      699.9899291992188
+    ],
+    "text": "\u2022 Achieved 1st prize in Carroms under the Intra-University Sports & Games 2022\u201323"
+  },
+  {
+    "bbox": [
+      53.48797607421875,
+      704.420166015625,
+      499.0442199707031,
+      714.4799194335938
+    ],
+    "text": "\u2022 Participated in a college-level Hackathon, demonstrating problem-solving and collaboration skills"
+  },
+  {
+    "bbox": [
+      53.48799133300781,
+      718.8346557617188,
+      534.0714721679688,
+      728.969970703125
+    ],
+    "text": "\u2022 Completed Cisco NetAcad certifications in: Introduction to Packet Tracer, Introduction to Cybersecurity, Python"
+  },
+  {
+    "bbox": [
+      64.50698852539062,
+      730.7896118164062,
+      261.5273742675781,
+      740.752197265625
+    ],
+    "text": "Essentials (1 & 2), and Introduction to Networks"
+  },
+  {
+    "bbox": [
+      53.48798751831055,
+      745.2796630859375,
+      414.19293212890625,
+      755.4149780273438
+    ],
+    "text": "\u2022 Earned NPTEL certifications in: E-Business and Leadership and Team Effectiveness"
+  }
+]

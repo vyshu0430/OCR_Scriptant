@@ -43,30 +43,33 @@ class VLMEngine:
         else:
             print(f"VLM Engine: Using Local Ollama Model ({self.model_id})")
 
-    def analyze_image(self, image, prompt: str = "caption en") -> str:
-        vlm_prompt = self.SIMPLE_PROMPT if self.model_id == "moondream" else self.MATH_PROMPT
-        combined_prompt = f"{vlm_prompt}\n\nUSER REQUEST: {prompt}" if prompt else vlm_prompt
+    def analyze_image(self, image, prompt: str = "caption en", raw_prompt: bool = False) -> str:
+        if raw_prompt:
+            combined_prompt = prompt
+        else:
+            vlm_prompt = self.SIMPLE_PROMPT if self.model_id == "moondream" else self.MATH_PROMPT
+            combined_prompt = f"{vlm_prompt}\n\nUSER REQUEST: {prompt}" if prompt else vlm_prompt
         
         # 1. Try Groq (Production Model)
         if self.groq_key:
-            res = self._analyze_groq(image, combined_prompt)
+            res = self._analyze_groq(image, combined_prompt, raw_prompt=raw_prompt)
             if "Error" not in res: return res
             print(f"  ↳ [GROQ FAILED] Falling back to Gemini... Error: {res}")
             
         # 2. Try Gemini (Fallback)
         if self.gemini_key:
-            res = self._analyze_gemini(image, combined_prompt)
+            res = self._analyze_gemini(image, combined_prompt, raw_prompt=raw_prompt)
             if "Error" not in res: return res
             print(f"  ↳ [GEMINI FAILED] Falling back to OpenAI... Error: {res}")
             
         # 3. Try OpenAI
         if self.openai_key:
-            return self._analyze_openai(image, combined_prompt)
+            return self._analyze_openai(image, combined_prompt, raw_prompt=raw_prompt)
             
-        return self._analyze_ollama(image, combined_prompt)
+        return self._analyze_ollama(image, combined_prompt, raw_prompt=raw_prompt)
         
-
-    def _analyze_gemini(self, image, prompt) -> str:
+ 
+    def _analyze_gemini(self, image, prompt, raw_prompt=False) -> str:
         """Analyze image using Google Gemini (Best for Scientific Vision)"""
         try:
             import google.generativeai as genai
@@ -77,17 +80,20 @@ class VLMEngine:
             if not isinstance(image, Image.Image):
                 image = Image.fromarray(image)
             
-            # Specialized math prompt reinforcement
-            math_instruction = "IMPORTANT: Extract all formulas into LaTeX using $$...$$. Preserve integrals and special characters with 100% precision."
-            response = model.generate_content([f"{math_instruction}\n\n{prompt}", image])
+            if raw_prompt:
+                response = model.generate_content([prompt, image])
+            else:
+                # Specialized math prompt reinforcement
+                math_instruction = "IMPORTANT: Extract all formulas into LaTeX using $$...$$. Preserve integrals and special characters with 100% precision."
+                response = model.generate_content([f"{math_instruction}\n\n{prompt}", image])
             return response.text
         except ImportError:
             return "[Gemini Error]: google-generativeai not installed. Run 'pip install google-generativeai'"
         except Exception as e:
             print(f"  ↳ [GEMINI ERROR]: {e}")
             return f"[Gemini Error]: {str(e)}"
-
-    def _analyze_groq(self, image, prompt) -> str:
+ 
+    def _analyze_groq(self, image, prompt, raw_prompt=False) -> str:
         """Analyze image using Groq (Llama-3.2-Vision)"""
         print("  ↳ [GROQ] Processing image...")
         if not isinstance(image, Image.Image):
@@ -96,7 +102,7 @@ class VLMEngine:
         buffered = io.BytesIO()
         image.save(buffered, format="JPEG")
         img_b64 = base64.b64encode(buffered.getvalue()).decode("utf-8")
-
+ 
         headers = {
             "Authorization": f"Bearer {self.groq_key}",
             "Content-Type": "application/json"
@@ -125,8 +131,8 @@ class VLMEngine:
         except Exception as e:
             print(f"  ↳ [GROQ ERROR]: {e}")
             return f"[Groq Error]: {str(e)}"
-
-    def _analyze_openai(self, image, prompt) -> str:
+ 
+    def _analyze_openai(self, image, prompt, raw_prompt=False) -> str:
         if not isinstance(image, Image.Image):
             image = Image.fromarray(image)
         
@@ -139,21 +145,24 @@ class VLMEngine:
             "Authorization": f"Bearer {self.openai_key}"
         }
         
+        messages = [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": prompt},
+                    {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{img_b64}"}}
+                ]
+            }
+        ]
+        if not raw_prompt:
+            messages.insert(0, {
+                "role": "system",
+                "content": self.MATH_PROMPT
+            })
+            
         payload = {
             "model": "gpt-4o",
-            "messages": [
-                {
-                    "role": "system",
-                    "content": self.MATH_PROMPT
-                },
-                {
-                    "role": "user",
-                    "content": [
-                        {"type": "text", "text": prompt},
-                        {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{img_b64}"}}
-                    ]
-                }
-            ],
+            "messages": messages,
             "max_tokens": 1024
         }
         
@@ -166,17 +175,17 @@ class VLMEngine:
                 return f"[OpenAI Error {response.status_code}]: {response.text}"
         except Exception as e:
             return f"[OpenAI Connection Error]: {str(e)}"
-
-    def _analyze_ollama(self, image, prompt) -> str:
+ 
+    def _analyze_ollama(self, image, prompt, raw_prompt=False) -> str:
         if not isinstance(image, Image.Image):
             image = Image.fromarray(image)
         
         buffered = io.BytesIO()
         image.save(buffered, format="JPEG")
         img_b64 = base64.b64encode(buffered.getvalue()).decode("utf-8")
-
+ 
         try:
-            full_prompt = f"{self.MATH_PROMPT}\n\nUSER REQUEST: {prompt}"
+            full_prompt = prompt if raw_prompt else f"{self.MATH_PROMPT}\n\nUSER REQUEST: {prompt}"
             payload = {
                 "model": self.model_id,
                 "prompt": full_prompt,

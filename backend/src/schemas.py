@@ -26,6 +26,15 @@ class UserResponse(BaseModel):
     credits: int
     plan_type: str
     created_at: datetime
+    # New Profile Fields
+    username: Optional[str] = None
+    bio: Optional[str] = None
+    location: Optional[str] = None
+    website: Optional[str] = None
+    phone_number: Optional[str] = None
+    gender: Optional[str] = None
+    dob: Optional[str] = None
+    avatar_url: Optional[str] = None
 
     class Config:
         from_attributes = True
@@ -64,6 +73,18 @@ class ExtractionHistoryUpdate(BaseModel):
 
 class ExtractionHistoryResponse(ExtractionHistoryBase):
     id: int
+    user_id: int
+
+    class Config:
+        from_attributes = True
+
+class NotificationResponse(BaseModel):
+    id: int
+    title: str
+    message: str
+    type: str
+    is_read: bool
+    created_at: datetime
     user_id: int
 
     class Config:

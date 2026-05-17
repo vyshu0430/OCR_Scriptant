@@ -39,13 +39,49 @@ const navItems = [
       { label: "PDF Reader", href: "/features/pdf-reader" },
     ],
   },
-  { label: "Pricing", items: [], href: "/#pricing" },
-  { label: "Company", items: [], href: "https://neuraltrix-ai-v1.vercel.app/" },
+  { label: "Pricing", items: [], href: "#pricing" },
+  { label: "Company", items: [], href: "https://www.neuraltrixai.com/" },
 ];
 
 export default function Navbar() {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const navigate = useNavigate();
+
+  const handleNavClick = (e: React.MouseEvent, href: string) => {
+    if (href.startsWith("#")) {
+      if (window.location.pathname === "/") {
+        e.preventDefault();
+        const element = document.getElementById(href.substring(1));
+        if (element) {
+          const offset = 100;
+          const bodyRect = document.body.getBoundingClientRect().top;
+          const elementRect = element.getBoundingClientRect().top;
+          const elementPosition = elementRect - bodyRect;
+          const offsetPosition = elementPosition - offset;
+
+          window.scrollTo({
+            top: offsetPosition,
+            behavior: "smooth",
+          });
+        }
+        setMobileOpen(false);
+      } else {
+        // If not on home page, navigate to home with hash
+        e.preventDefault();
+        window.location.href = "/" + href;
+        setMobileOpen(false);
+      }
+    } else if (href.startsWith("/")) {
+      // For internal routes, use window.location if not using a complex router setup
+      // or if we want to ensure server-side catch-all works
+      if (window.location.pathname !== href) {
+        e.preventDefault();
+        window.location.href = href;
+        setMobileOpen(false);
+      }
+    }
+  };
 
   return (
     <motion.nav
@@ -75,7 +111,11 @@ export default function Navbar() {
                   <ChevronDown className="w-4 h-4 opacity-70 group-hover:rotate-180 transition-transform duration-300" />
                 </button>
               ) : (
-                <a href={item.href || "#"} className="flex items-center gap-2 px-5 py-2.5 text-base font-bold text-muted-foreground hover:text-primary transition-all rounded-full hover:bg-primary/5">
+                <a 
+                  href={item.href || "#"} 
+                  onClick={(e) => handleNavClick(e, item.href || "#")}
+                  className="flex items-center gap-2 px-5 py-2.5 text-base font-bold text-muted-foreground hover:text-primary transition-all rounded-full hover:bg-primary/5"
+                >
                   {item.label}
                 </a>
               )}
@@ -95,13 +135,13 @@ export default function Navbar() {
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: idx * 0.03 }}
                       >
-                        <Link
-                          to={sub.href}
-                          onClick={() => setOpenMenu(null)}
-                          className="block px-6 py-3 text-base text-foreground/80 font-semibold hover:text-primary hover:bg-primary/5 transition-colors"
-                        >
-                          {sub.label}
-                        </Link>
+                          <a
+                            href={sub.href}
+                            onClick={(e) => handleNavClick(e, sub.href)}
+                            className="block px-6 py-3 text-base text-foreground/80 font-semibold hover:text-primary hover:bg-primary/5 transition-colors"
+                          >
+                            {sub.label}
+                          </a>
                       </motion.div>
                     ))}
                   </motion.div>
@@ -153,7 +193,7 @@ export default function Navbar() {
                   ) : (
                     <a
                       href={item.href || "#"}
-                      onClick={() => setMobileOpen(false)}
+                      onClick={(e) => handleNavClick(e, item.href || "#")}
                       className="w-full flex items-center justify-between py-4 px-5 rounded-2xl hover:bg-primary/5 text-lg font-black text-foreground transition-colors"
                     >
                       {item.label}
@@ -168,15 +208,15 @@ export default function Navbar() {
                         className="overflow-hidden"
                       >
                         <div className="pl-8 pr-4 py-3 space-y-2">
-                  {item.items.map((sub) => (
-                    <Link
-                      key={sub.label}
-                      to={sub.href}
-                      onClick={() => { setOpenMenu(null); setMobileOpen(false); }}
-                      className="block py-3 px-4 text-base font-bold text-muted-foreground hover:text-primary hover:bg-primary/5 rounded-xl transition-colors"
-                    >
-                      {sub.label}
-                    </Link>
+                          {item.items.map((sub) => (
+                            <a
+                              key={sub.label}
+                              href={sub.href}
+                              onClick={(e) => handleNavClick(e, sub.href)}
+                              className="block py-3 px-4 text-base font-bold text-muted-foreground hover:text-primary hover:bg-primary/5 rounded-xl transition-colors"
+                            >
+                              {sub.label}
+                            </a>
                           ))}
                         </div>
                       </motion.div>

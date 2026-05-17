@@ -79,12 +79,31 @@
                 <span class="text-xs font-black uppercase tracking-widest">Back to Home</span>
             </a>
 
+            <style>
+                .strength-meter { height: 4px; border-radius: 2px; transition: all 0.3s ease; width: 0%; }
+                .strength-weak { width: 33%; background: #ef4444; }
+                .strength-medium { width: 66%; background: #f59e0b; }
+                .strength-strong { width: 100%; background: #10b981; }
+                .error-msg { color: #ef4444; font-size: 11px; font-weight: 700; margin-top: 4px; margin-left: 4px; display: none; }
+                .input-error { border-color: #ef4444 !important; }
+                .success-msg { color: #10b981; font-size: 13px; font-weight: 700; text-align: center; margin-top: 10px; display: none; }
+            </style>
             <div class="max-w-md mx-auto mt-8 lg:mt-0">
                 
                 <!-- Form Header -->
                 <div class="mb-12">
                     <h2 id="form-title" class="text-3xl font-black text-slate-900 mb-2">Sign In</h2>
                     <p id="form-subtitle" class="text-slate-500 font-medium">Enter your credentials to access your dashboard.</p>
+                </div>
+
+                <div id="general-error" class="hidden mb-6 p-4 bg-red-50 border border-red-100 rounded-2xl text-red-600 text-xs font-bold flex items-center gap-3">
+                    <i data-lucide="alert-circle" class="w-5 h-5"></i>
+                    <span id="general-error-text"></span>
+                </div>
+
+                <div id="success-banner" class="hidden mb-6 p-4 bg-emerald-50 border border-emerald-100 rounded-2xl text-emerald-600 text-xs font-bold flex items-center gap-3">
+                    <i data-lucide="check-circle" class="w-5 h-5"></i>
+                    <span id="success-banner-text"></span>
                 </div>
 
                 <form id="auth-form" class="space-y-6">
@@ -106,23 +125,41 @@
 
                     <div class="space-y-2">
                         <div class="flex items-center justify-between ml-1">
-                            <label class="text-xs font-black text-slate-400 uppercase tracking-widest">Password</label>
-                            <a href="#" class="text-[10px] font-black text-blue-600 uppercase tracking-widest hover:underline">Forgot?</a>
+                            <label id="password-label" class="text-xs font-black text-slate-400 uppercase tracking-widest">Password</label>
+                            <button type="button" onclick="toggleForgotMode()" id="forgot-link" class="text-[10px] font-black text-blue-600 uppercase tracking-widest hover:underline">Forgot?</button>
                         </div>
                         <div class="relative">
                             <i data-lucide="lock" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"></i>
-                            <input type="password" id="password" required placeholder="••••••••" class="input-field w-full h-14 rounded-2xl pl-12 pr-4 font-bold text-slate-900">
+                            <input type="password" id="password" required placeholder="••••••••" class="input-field w-full h-14 rounded-2xl pl-12 pr-4 font-bold text-slate-900" oninput="validatePassword()">
+                        </div>
+                        <div id="strength-container" class="hidden mt-2 px-1">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-[9px] font-black text-slate-400 uppercase tracking-wider">Security Strength</span>
+                                <span id="strength-text" class="text-[9px] font-black uppercase tracking-wider">None</span>
+                            </div>
+                            <div class="w-full bg-slate-100 rounded-full h-1">
+                                <div id="strength-meter" class="strength-meter"></div>
+                            </div>
                         </div>
                     </div>
 
-                    <button type="submit" class="btn-primary w-full h-14 rounded-2xl font-black text-lg mt-8 flex items-center justify-center gap-3">
+                    <div id="confirm-password-container" class="hidden space-y-2">
+                        <label class="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">Confirm Password</label>
+                        <div class="relative">
+                            <i data-lucide="shield-check" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"></i>
+                            <input type="password" id="confirm_password" placeholder="••••••••" class="input-field w-full h-14 rounded-2xl pl-12 pr-4 font-bold text-slate-900">
+                        </div>
+                        <div id="confirm-error" class="error-msg">Passwords do not match</div>
+                    </div>
+
+                    <button type="submit" id="submit-btn" class="btn-primary w-full h-14 rounded-2xl font-black text-lg mt-8 flex items-center justify-center gap-3">
                         <span id="btn-text">Sign In</span>
-                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                        <i data-lucide="arrow-right" id="btn-icon" class="w-5 h-5"></i>
                     </button>
                 </form>
 
                 <!-- Toggle Mode -->
-                <div class="mt-10 pt-10 border-t border-slate-100 text-center">
+                <div id="mode-toggle-container" class="mt-10 pt-10 border-t border-slate-100 text-center">
                     <p id="toggle-text" class="text-slate-500 font-bold">Don't have an account?</p>
                     <button onclick="toggleMode()" id="toggle-btn" class="mt-2 text-blue-600 font-black uppercase tracking-widest text-sm hover:text-blue-700 transition-colors">Create Account</button>
                 </div>
@@ -133,35 +170,109 @@
 
     <script>
         lucide.createIcons();
-        let mode = 'login';
+        let mode = 'login'; // login, signup, forgot
 
         // Check URL for initial mode
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('mode') === 'signup') toggleMode();
 
         function toggleMode() {
-            mode = mode === 'login' ? 'signup' : 'login';
+            mode = mode === 'signup' ? 'login' : 'signup';
+            updateUI();
+        }
+
+        function toggleForgotMode() {
+            if (mode === 'forgot') {
+                mode = 'login';
+            } else {
+                mode = 'forgot';
+            }
+            updateUI();
+        }
+
+        function updateUI() {
             const isLogin = mode === 'login';
+            const isSignup = mode === 'signup';
+            const isForgot = mode === 'forgot';
+
+            // Clean errors
+            document.getElementById('general-error').classList.add('hidden');
+            document.getElementById('success-banner').classList.add('hidden');
+
+            document.getElementById('form-title').textContent = isLogin ? 'Sign In' : (isSignup ? 'Create Account' : 'Reset Password');
+            document.getElementById('form-subtitle').textContent = isLogin ? 'Enter your credentials to access your dashboard.' : 
+                                                                (isSignup ? 'Join Scriptant Pro and start extracting documents today.' : 'Enter your email to update your secure password.');
             
-            document.getElementById('form-title').textContent = isLogin ? 'Sign In' : 'Create Account';
-            document.getElementById('form-subtitle').textContent = isLogin ? 'Enter your credentials to access your dashboard.' : 'Join Scriptant Pro and start extracting documents today.';
-            document.getElementById('full-name-container').classList.toggle('hidden', isLogin);
-            document.getElementById('btn-text').textContent = isLogin ? 'Sign In' : 'Sign Up';
+            document.getElementById('full-name-container').classList.toggle('hidden', !isSignup);
+            document.getElementById('confirm-password-container').classList.toggle('hidden', isLogin);
+            document.getElementById('strength-container').classList.toggle('hidden', isLogin);
+            document.getElementById('forgot-link').classList.toggle('hidden', !isLogin && !isForgot);
+            document.getElementById('forgot-link').textContent = isForgot ? 'Back to Login' : 'Forgot?';
+            
+            document.getElementById('btn-text').textContent = isLogin ? 'Sign In' : (isSignup ? 'Sign Up' : 'Update Password');
+            document.getElementById('mode-toggle-container').classList.toggle('hidden', isForgot);
+            
             document.getElementById('toggle-text').textContent = isLogin ? "Don't have an account?" : "Already have an account?";
             document.getElementById('toggle-btn').textContent = isLogin ? 'Create Account' : 'Sign In instead';
             
             // Required attribute toggle
-            document.getElementById('full_name').required = !isLogin;
+            document.getElementById('full_name').required = isSignup;
+            document.getElementById('confirm_password').required = !isLogin;
+        }
+
+        function validatePassword() {
+            if (mode === 'login') return true;
+            const pass = document.getElementById('password').value;
+            const meter = document.getElementById('strength-meter');
+            const txt = document.getElementById('strength-text');
+            
+            let strength = 0;
+            if (pass.length >= 8) strength++;
+            if (/[A-Z]/.test(pass)) strength++;
+            if (/[0-9]/.test(pass) || /[^A-Za-z0-9]/.test(pass)) strength++;
+
+            meter.className = 'strength-meter';
+            if (strength === 1) { meter.classList.add('strength-weak'); txt.textContent = 'Weak'; txt.className = 'text-[9px] font-black uppercase tracking-wider text-red-500'; }
+            else if (strength === 2) { meter.classList.add('strength-medium'); txt.textContent = 'Medium'; txt.className = 'text-[9px] font-black uppercase tracking-wider text-amber-500'; }
+            else if (strength === 3) { meter.classList.add('strength-strong'); txt.textContent = 'Strong'; txt.className = 'text-[9px] font-black uppercase tracking-wider text-emerald-500'; }
+            else { txt.textContent = 'None'; txt.className = 'text-[9px] font-black uppercase tracking-wider text-slate-400'; }
+
+            return strength === 3;
         }
 
         document.getElementById('auth-form').onsubmit = async (e) => {
             e.preventDefault();
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
+            const confirm_password = document.getElementById('confirm_password').value;
             const full_name = document.getElementById('full_name').value;
 
-            const endpoint = mode === 'login' ? '/api/auth/login' : '/api/auth/register';
-            const payload = mode === 'login' ? { email, password } : { email, password, full_name };
+            // Validation
+            if (mode !== 'login') {
+                if (!validatePassword()) {
+                    showError("Password must be 8+ chars with uppercase and numbers/special chars.");
+                    return;
+                }
+                if (password !== confirm_password) {
+                    document.getElementById('confirm-error').style.display = 'block';
+                    return;
+                } else {
+                    document.getElementById('confirm-error').style.display = 'none';
+                }
+            }
+
+            const btn = document.getElementById('submit-btn');
+            const btnText = document.getElementById('btn-text');
+            const originalText = btnText.textContent;
+            
+            btn.disabled = true;
+            btnText.textContent = 'Processing...';
+
+            const endpoint = mode === 'login' ? '/api/auth/login' : 
+                             (mode === 'signup' ? '/api/auth/register' : '/api/auth/reset-password');
+            
+            const payload = mode === 'login' ? { email, password } : 
+                             (mode === 'signup' ? { email, password, full_name } : { email, password });
 
             try {
                 const response = await fetch(endpoint, {
@@ -172,17 +283,32 @@
 
                 const data = await response.json();
                 if (response.ok) {
-                    localStorage.setItem('token', data.access_token);
-                    localStorage.setItem('user', JSON.stringify({ name: data.full_name || full_name, email }));
-                    // Use replace to ensure the browser doesn't try to go 'back' to the login form
-                    window.location.replace('/app');
+                    if (mode === 'forgot') {
+                        document.getElementById('success-banner').classList.remove('hidden');
+                        document.getElementById('success-banner-text').textContent = "Password updated! Redirecting to login...";
+                        setTimeout(() => { mode = 'login'; updateUI(); }, 2000);
+                    } else {
+                        localStorage.setItem('token', data.access_token);
+                        localStorage.setItem('user', JSON.stringify({ name: data.full_name || full_name, email }));
+                        window.location.replace('/app');
+                    }
                 } else {
-                    alert(data.detail || "Authentication failed");
+                    showError(data.detail || "Authentication failed");
                 }
             } catch (err) {
-                alert("Server error. Please try again.");
+                showError("Server connection error.");
+            } finally {
+                btn.disabled = false;
+                btnText.textContent = originalText;
             }
         };
+
+        function showError(msg) {
+            const err = document.getElementById('general-error');
+            const txt = document.getElementById('general-error-text');
+            err.classList.remove('hidden');
+            txt.textContent = msg;
+        }
     </script>
 </body>
 </html>

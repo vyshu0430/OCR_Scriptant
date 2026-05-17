@@ -171,14 +171,32 @@ async def extract_document(
     if pipeline is None:
          return {"status": "loading", "error": "AI models are still initializing..."}
 
-    # --- CREDIT GUARD LOGIC (DISABLED FOR TESTING) ---
+    # --- CREDIT GUARD LOGIC (ACTIVATED) ---
     user = None
     if token and token != "null" and token != "undefined":
         try:
             user = get_current_user(db, token)
         except Exception:
             user = None
-    # Deduction and limits bypassed for development stage
+    
+    if user:
+        if user.credits <= 0:
+            raise HTTPException(status_code=403, detail="Insufficient credits")
+        user.credits -= 1
+        db.commit()
+    else:
+        # IP based guest limit
+        client_ip = request.client.host
+        guest = db.query(models.GuestUsage).filter(models.GuestUsage.ip_address == client_ip).first()
+        if not guest:
+            guest = models.GuestUsage(ip_address=client_ip, count=0)
+            db.add(guest)
+            db.commit()
+            db.refresh(guest)
+        if guest.count >= 3:
+            raise HTTPException(status_code=403, detail="Guest limit reached (3 extractions). Please Sign Up for unlimited access!")
+        guest.count += 1
+        db.commit()
     # --- END CREDIT GUARD ---
 
     import tempfile
@@ -216,6 +234,13 @@ async def extract_document(
             print(f">>> Saved extraction to history for {user.email}")
         # --- END SAVE TO HISTORY ---
 
+        # Add history info to result
+        if user and "error" not in result:
+            result["history_id"] = new_history.id
+            result["filename"] = new_history.filename
+            result["status"] = "success"
+            result["credits"] = user.credits
+
         return result
     except Exception as e:
         import traceback
@@ -249,6 +274,17 @@ def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
     
     # Auto-login after register
     access_token = auth.create_access_token(data={"sub": db_user.email})
+
+    # Create Welcome Notification
+    welcome_notif = models.Notification(
+        title="Welcome to Scriptant AI! 🚀",
+        message=f"Hi {db_user.full_name}, we're glad to have you. You have {db_user.credits} free credits to start extracting!",
+        type="success",
+        user_id=db_user.id
+    )
+    db.add(welcome_notif)
+    db.commit()
+
     return {"access_token": access_token, "token_type": "bearer"}
 
 @app.post("/api/auth/login")
@@ -258,12 +294,121 @@ def login(user: schemas.UserLogin, db: Session = Depends(get_db)):
         raise HTTPException(status_code=400, detail="Invalid credentials")
     
     access_token = auth.create_access_token(data={"sub": db_user.email})
+    
+    # Check if user has any notifications, if not, create a welcome one (for existing users)
+    existing_notif = db.query(models.Notification).filter(models.Notification.user_id == db_user.id).first()
+    if not existing_notif:
+        welcome_notif = models.Notification(
+            title="Welcome to Scriptant AI! 🚀",
+            message=f"Hi {db_user.full_name or 'there'}, we're glad to have you. You have {db_user.credits} free credits to start extracting!",
+            type="success",
+            user_id=db_user.id
+        )
+        db.add(welcome_notif)
+        db.commit()
+
     return {
         "access_token": access_token, 
         "token_type": "bearer",
         "full_name": db_user.full_name,
-        "email": db_user.email
+        "email": db_user.email,
+        "credits": db_user.credits,
+        "plan_type": db_user.plan_type,
+        "username": db_user.username,
+        "bio": db_user.bio,
+        "location": db_user.location,
+        "website": db_user.website,
+        "phone_number": db_user.phone_number,
+        "gender": db_user.gender,
+        "dob": db_user.dob,
+        "avatar_url": db_user.avatar_url
     }
+
+@app.post("/api/auth/reset-password")
+def reset_password(data: dict, db: Session = Depends(get_db)):
+    email = data.get("email")
+    new_password = data.get("password")
+    
+    if not email or not new_password:
+        raise HTTPException(status_code=400, detail="Missing email or password")
+        
+    db_user = db.query(models.User).filter(models.User.email == email).first()
+    if not db_user:
+        raise HTTPException(status_code=404, detail="User not found")
+        
+    db_user.hashed_password = auth.get_password_hash(new_password)
+    db.commit()
+    return {"message": "Password updated successfully"}
+
+@app.post("/api/auth/profile")
+def update_profile(data: dict, db: Session = Depends(get_db), token: str = Depends(oauth2_scheme)):
+    user = get_current_user(db, token)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    # Update fields
+    if "full_name" in data: user.full_name = data["full_name"]
+    if "username" in data: user.username = data["username"]
+    if "bio" in data: user.bio = data["bio"]
+    if "location" in data: user.location = data["location"]
+    if "website" in data: user.website = data["website"]
+    if "phone_number" in data: user.phone_number = data["phone_number"]
+    if "gender" in data: user.gender = data["gender"]
+    if "dob" in data: user.dob = data["dob"]
+    
+    db.commit()
+    db.refresh(user)
+    
+    return {
+        "status": "success",
+        "full_name": user.full_name,
+        "username": user.username,
+        "bio": user.bio,
+        "location": user.location,
+        "website": user.website,
+        "phone_number": user.phone_number,
+        "gender": user.gender,
+        "dob": user.dob
+    }
+
+@app.post("/api/auth/upload-avatar")
+async def upload_avatar(
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    token: str = Depends(oauth2_scheme)
+):
+    user = get_current_user(db, token)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    # Create directory if not exists
+    avatar_dir = "static/uploads/avatars"
+    os.makedirs(avatar_dir, exist_ok=True)
+    
+    # Secure filename
+    file_ext = file.filename.split('.')[-1]
+    file_name = f"avatar_{user.id}.{file_ext}"
+    file_path = os.path.join(avatar_dir, file_name)
+    
+    with open(file_path, "wb") as buffer:
+        shutil.copyfileobj(file.file, buffer)
+    
+    # Update DB
+    user.avatar_url = f"/static/uploads/avatars/{file_name}"
+    db.commit()
+    
+    return {"status": "success", "avatar_url": user.avatar_url}
+
+@app.delete("/api/auth/delete-account")
+def delete_user_account(db: Session = Depends(get_db), token: str = Depends(oauth2_scheme)):
+    user = get_current_user(db, token)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    db.delete(user)
+    db.commit()
+    
+    return {"status": "success", "message": "Account deleted successfully"}
 
 @app.get("/api/auth/me", response_model=schemas.UserResponse)
 def get_me(current_user: models.User = Depends(get_current_user)):
@@ -276,18 +421,27 @@ def upgrade_plan(
     current_user: models.User = Depends(get_current_user)
 ):
     plan_type = plan_data.get("plan_type")
-    if plan_type not in ["Free", "Pro", "Business"]:
-        raise HTTPException(status_code=400, detail="Invalid plan type")
     
-    current_user.plan_type = plan_type
-    # In a real app, you'd process payment here
-    if plan_type == "Pro":
-        current_user.credits += 100
-    elif plan_type == "Business":
-        current_user.credits += 500
+    plan_credits = {
+        "Basic": 75,
+        "Premium": 120,
+        "Pro": 500
+    }
+    
+    if plan_type not in plan_credits:
+        raise HTTPException(status_code=400, detail="Invalid plan type")
         
+    current_user.plan_type = plan_type
+    current_user.credits += plan_credits[plan_type]
     db.commit()
-    return {"status": "success", "message": f"Upgraded to {plan_type}", "plan_type": plan_type}
+    db.refresh(current_user)
+    
+    return {
+        "status": "success",
+        "message": f"Upgraded to {plan_type}",
+        "new_plan": current_user.plan_type,
+        "new_credits": current_user.credits
+    }
 
 @app.put("/api/auth/profile")
 def update_profile(
@@ -302,6 +456,64 @@ def update_profile(
         "status": "success",
         "full_name": current_user.full_name
     }
+
+# --- NOTIFICATION ROUTES ---
+
+@app.get("/api/notifications", response_model=list[schemas.NotificationResponse])
+def get_notifications(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user)
+):
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    return db.query(models.Notification).filter(
+        models.Notification.user_id == current_user.id
+    ).order_by(models.Notification.created_at.desc()).limit(50).all()
+
+@app.post("/api/notifications/{notif_id}/read")
+def mark_notification_read(
+    notif_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user)
+):
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    notif = db.query(models.Notification).filter(
+        models.Notification.id == notif_id,
+        models.Notification.user_id == current_user.id
+    ).first()
+    
+    if not notif:
+        raise HTTPException(status_code=404, detail="Notification not found")
+    
+    notif.is_read = True
+    db.commit()
+    return {"status": "success"}
+
+@app.post("/api/notifications/admin-broadcast")
+def admin_broadcast(
+    data: dict,
+    db: Session = Depends(get_db)
+):
+    # In a real app, check if current_user is admin
+    # For now, anyone can broadcast for testing
+    title = data.get("title", "System Update")
+    message = data.get("message", "New features have been added!")
+    
+    users = db.query(models.User).all()
+    for user in users:
+        notif = models.Notification(
+            title=title,
+            message=message,
+            type="system",
+            user_id=user.id
+        )
+        db.add(notif)
+    
+    db.commit()
+    return {"status": "success", "reached_users": len(users)}
 
 # --- HISTORY ROUTES (POSTGRES) ---
 
@@ -417,7 +629,19 @@ def delete_collection(
     db.commit()
     return {"status": "success", "message": "Collection deleted"}
 
-from docx import Document
+import re as _re
+
+def _sanitize_text(text: str) -> str:
+    """Remove NULL bytes and XML-incompatible control characters from text."""
+    if not text:
+        return ""
+    # Remove null bytes
+    text = text.replace('\x00', '')
+    # Remove control characters except tab, newline, carriage return
+    text = _re.sub(r'[\x01-\x08\x0b\x0c\x0e-\x1f\x7f]', '', text)
+    return text.strip()
+
+from docx import Document as DocxDocument
 from docx.shared import Inches, Pt
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 
@@ -426,10 +650,11 @@ async def download_docx(data: dict):
     """
     Generate a professional Word document from extraction data.
     """
-    doc = Document()
+    doc = DocxDocument()
     
     # 1. Add Title
-    title = doc.add_heading('DocVision - Smart Extraction', 0)
+    filename_title = data.get("filename", "DocVision Extraction")
+    title = doc.add_heading(_sanitize_text(filename_title) or 'DocVision - Smart Extraction', 0)
     title.alignment = WD_ALIGN_PARAGRAPH.CENTER
     
     pages = data.get("data", [])
@@ -443,52 +668,69 @@ async def download_docx(data: dict):
         blocks = page.get("blocks", [])
         for block in blocks:
             b_type = block.get("type", "text")
-            content = block.get("content", "")
+            content = _sanitize_text(block.get("content", "") or "")
             
-            if b_type == "image":
-                try:
-                    # Handle base64 image data
-                    if "," in content:
-                        header, encoded = content.split(",", 1)
-                    else:
-                        encoded = content
-                        
-                    image_data = base64.b64decode(encoded)
-                    image_stream = io.BytesIO(image_data)
-                    
-                    # Add picture and center it
-                    doc.add_picture(image_stream, width=Inches(5.0))
-                    last_p = doc.paragraphs[-1]
-                    last_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-                except Exception as ie:
-                    print(f"Word Image Error: {ie}")
-                    doc.add_paragraph(f"[Image could not be embedded]")
-            elif b_type == "table":
-                # Simple table representation
-                doc.add_paragraph("[Table Detected]")
-                doc.add_paragraph(content)
-            else:
-                # Text / Header / Title
-                is_bold = block.get("bold", False) or b_type in ["title", "header"]
-                p = doc.add_paragraph()
-                run = p.add_run(content)
-                if is_bold:
-                    run.bold = True
-                if b_type == "title":
-                    run.font.size = Pt(16)
-                elif b_type == "header":
-                    run.font.size = Pt(14)
+            try:
+                if b_type == "image":
+                    try:
+                        if "," in content:
+                            header, encoded = content.split(",", 1)
+                        else:
+                            encoded = content
+                            
+                        image_data = base64.b64decode(encoded)
+                        image_stream = io.BytesIO(image_data)
+                        doc.add_picture(image_stream, width=Inches(5.0))
+                        last_p = doc.paragraphs[-1]
+                        last_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                    except Exception as ie:
+                        print(f"Word Image Error: {ie}")
+                        doc.add_paragraph("[Image could not be embedded]")
+                elif b_type == "table":
+                    # Add table label then the content (markdown table or text)
+                    label_p = doc.add_paragraph()
+                    label_run = label_p.add_run("[ TABLE ]")
+                    label_run.bold = True
+                    if content:
+                        # Write table content line by line
+                        for line in content.split("\n"):
+                            clean_line = _sanitize_text(line)
+                            if clean_line:
+                                doc.add_paragraph(clean_line)
+                else:
+                    # Text / Header / Title
+                    if not content:
+                        continue
+                    is_bold = block.get("bold", False) or b_type in ["title", "header"]
+                    p = doc.add_paragraph()
+                    run = p.add_run(content)
+                    if is_bold:
+                        run.bold = True
+                    if b_type == "title":
+                        run.font.size = Pt(16)
+                    elif b_type == "header":
+                        run.font.size = Pt(14)
+            except Exception as block_err:
+                print(f"Word block error (skipping): {block_err}")
+                continue
                 
     # Save to buffer
     target_stream = io.BytesIO()
     doc.save(target_stream)
     target_stream.seek(0)
     
-    filename = f"extraction_{uuid.uuid4().hex[:8]}.docx"
+    # Use provided filename or default
+    provided_filename = data.get("filename", "DocVision_Export")
+    base_filename = provided_filename.rsplit('.', 1)[0] if '.' in provided_filename else provided_filename
+    out_filename = f"{base_filename}.docx"
+
     return StreamingResponse(
         target_stream,
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        headers={"Content-Disposition": f"attachment; filename={filename}"}
+        headers={
+            "Content-Disposition": f'attachment; filename="{out_filename}"',
+            "Access-Control-Expose-Headers": "Content-Disposition"
+        }
     )
 
 # --- MINERU INTEGRATION (PROPER PIPELINE) ---
@@ -606,8 +848,8 @@ if __name__ == "__main__":
     hostname = socket.gethostname()
     local_ip = socket.gethostbyname(hostname)
     print("\n" + "="*50)
-    print(f"🚀 SCRIPTANT PRO IS LIVE!")
-    print(f"🏠 LOCAL:   http://localhost:8000")
-    print(f"🌐 NETWORK: http://{local_ip}:8000")
+    print(f"[LIVE] SCRIPTANT PRO IS LIVE!")
+    print(f"[LOCAL] LOCAL:   http://localhost:8000")
+    print(f"[NET] NETWORK: http://{local_ip}:8000")
     print("="*50 + "\n")
     uvicorn.run(app, host="0.0.0.0", port=8000)

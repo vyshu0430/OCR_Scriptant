@@ -12,11 +12,35 @@ class User(Base):
     hashed_password = Column(String)
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime, default=datetime.utcnow)
-    credits = Column(Integer, default=15) # Boosted bonus: 15 credits for new users
-    plan_type = Column(String, default="Free") # Free, Pro, Business
+    credits = Column(Integer, default=2) # Default for new users on Free tier
+    plan_type = Column(String, default="Free") # Free, Basic, Premium, Pro
     
+    # New Profile Fields
+    username = Column(String, nullable=True)
+    bio = Column(String, nullable=True)
+    location = Column(String, nullable=True)
+    website = Column(String, nullable=True)
+    phone_number = Column(String, nullable=True)
+    gender = Column(String, nullable=True)
+    dob = Column(String, nullable=True)
+    avatar_url = Column(String, nullable=True)
+
     extractions = relationship("ExtractionHistory", back_populates="owner")
     collections = relationship("Collection", back_populates="owner")
+    notifications = relationship("Notification", back_populates="owner")
+
+class Notification(Base):
+    __tablename__ = "notifications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String)
+    message = Column(String)
+    type = Column(String, default="info") # info, success, warning, system
+    is_read = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    user_id = Column(Integer, ForeignKey("users.id"))
+
+    owner = relationship("User", back_populates="notifications")
 
 class ExtractionHistory(Base):
     __tablename__ = "extractions"

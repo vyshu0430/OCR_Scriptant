@@ -30,9 +30,11 @@ export default function ConvertAPIPage() {
               A powerful REST API that converts images, PDFs, and documents into structured LaTeX, Markdown, JSON, or plain text. Integrate in minutes.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" className="bg-orange-500 hover:bg-orange-600 text-white px-10 py-6 text-lg rounded-full font-bold shadow-xl">
-                Get API Key <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
+              <a href="/login?mode=signup">
+                <Button size="lg" className="bg-orange-500 hover:bg-orange-600 text-white px-10 py-6 text-lg rounded-full font-bold shadow-xl">
+                  Get API Key <ArrowRight className="ml-2 w-5 h-5" />
+                </Button>
+              </a>
               <Button size="lg" variant="outline" className="border-gray-200 px-10 py-6 text-lg rounded-full font-bold">
                 Read Docs
               </Button>
@@ -114,9 +116,11 @@ print(result["latex"])
                     </li>
                   ))}
                 </ul>
-                <Button className={`w-full mt-8 rounded-xl font-bold ${p.popular ? "bg-white text-orange-600 hover:bg-orange-50" : "bg-orange-500 text-white hover:bg-orange-600"}`}>
-                  Get Started
-                </Button>
+                <a href="/login?mode=signup">
+                  <Button className={`w-full mt-8 rounded-xl font-bold ${p.popular ? "bg-white text-orange-600 hover:bg-orange-50" : "bg-orange-500 text-white hover:bg-orange-600"}`}>
+                    Get Started
+                  </Button>
+                </a>
               </motion.div>
             ))}
           </div>

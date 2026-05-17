@@ -45,6 +45,9 @@ interface PageTemplateProps {
   ctaTitle: string;
   ctaSubtitle: string;
   ctaButton: string;
+  ctaHref?: string;
+  primaryHref?: string;
+  secondaryHref?: string;
   iconBg: string;             // feature icon bg
   iconBgHover: string;
   iconColor: string;
@@ -59,7 +62,8 @@ export default function PageTemplate({
   heading, headingAccent, subheading, primaryCta, secondaryCta,
   featuresTitle, featuresSubtitle, features,
   stepsTitle, steps, stats,
-  ctaTitle, ctaSubtitle, ctaButton,
+  ctaTitle, ctaSubtitle, ctaButton, ctaHref = "/login?mode=signup",
+  primaryHref = "/login?mode=signup", secondaryHref = "#",
   iconBg, iconBgHover, iconColor, iconColorHover, borderHover,
 }: PageTemplateProps) {
   return (
@@ -79,12 +83,16 @@ export default function PageTemplate({
             </h1>
             <p className="text-xl text-gray-500 max-w-2xl mx-auto mb-10 leading-relaxed">{subheading}</p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" className={`${buttonColor} ${buttonHover} text-white px-10 py-6 text-lg rounded-full font-bold shadow-xl`}>
-                {primaryCta} <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
-              <Button size="lg" variant="outline" className="border-gray-200 px-10 py-6 text-lg rounded-full font-bold">
-                {secondaryCta}
-              </Button>
+              <a href={primaryHref}>
+                <Button size="lg" className={`${buttonColor} ${buttonHover} text-white px-10 py-6 text-lg rounded-full font-bold shadow-xl`}>
+                  {primaryCta} <ArrowRight className="ml-2 w-5 h-5" />
+                </Button>
+              </a>
+              <a href={secondaryHref}>
+                <Button size="lg" variant="outline" className="border-gray-200 px-10 py-6 text-lg rounded-full font-bold">
+                  {secondaryCta}
+                </Button>
+              </a>
             </div>
           </motion.div>
         </div>
@@ -156,9 +164,11 @@ export default function PageTemplate({
         <div className="max-w-2xl mx-auto">
           <h2 className="text-4xl font-black mb-4">{ctaTitle}</h2>
           <p className={`mb-8 text-lg ${ctaTextColor}`}>{ctaSubtitle}</p>
-          <Button size="lg" className={`${ctaBtnColor} px-12 py-6 text-lg rounded-full font-black`}>
-            {ctaButton}
-          </Button>
+          <a href={ctaHref}>
+            <Button size="lg" className={`${ctaBtnColor} px-12 py-6 text-lg rounded-full font-black`}>
+              {ctaButton}
+            </Button>
+          </a>
         </div>
       </section>
 

@@ -31,9 +31,11 @@ export default function SnippingToolPage() {
               A professional-grade snipping tool built for scientific documents. Select, extract, and convert complex content with unmatched accuracy.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" className="bg-purple-700 hover:bg-purple-800 text-white px-10 py-6 text-lg rounded-full font-bold shadow-xl">
-                Try It Free <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
+              <a href="/login?mode=signup">
+                <Button size="lg" className="bg-purple-700 hover:bg-purple-800 text-white px-10 py-6 text-lg rounded-full font-bold shadow-xl">
+                  Try It Free <ArrowRight className="ml-2 w-5 h-5" />
+                </Button>
+              </a>
               <Button size="lg" variant="outline" className="border-gray-200 px-10 py-6 text-lg rounded-full font-bold">
                 See How It Works
               </Button>
@@ -102,9 +104,11 @@ export default function SnippingToolPage() {
         <div className="max-w-2xl mx-auto">
           <h2 className="text-4xl font-black mb-4">Start Capturing Smarter</h2>
           <p className="text-purple-200 mb-8 text-lg">Free to try. No credit card required.</p>
-          <Button size="lg" className="bg-white text-purple-700 hover:bg-purple-50 px-12 py-6 text-lg rounded-full font-black">
-            Download Now
-          </Button>
+          <a href="/login?mode=signup">
+            <Button size="lg" className="bg-white text-purple-700 hover:bg-purple-50 px-12 py-6 text-lg rounded-full font-black">
+              Download Now
+            </Button>
+          </a>
         </div>
       </section>
 

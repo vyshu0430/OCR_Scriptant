@@ -37,9 +37,11 @@ export default function SnipPage() {
               The world's fastest screenshot-to-LaTeX converter. Capture math, tables, and scientific notation from anywhere on your screen.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" className="bg-[#2E5A88] hover:bg-[#244d77] text-white px-10 py-6 text-lg rounded-full font-bold shadow-xl">
-                Download Free <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
+              <a href="/login?mode=signup">
+                <Button size="lg" className="bg-[#2E5A88] hover:bg-[#244d77] text-white px-10 py-6 text-lg rounded-full font-bold shadow-xl">
+                  Download Free <ArrowRight className="ml-2 w-5 h-5" />
+                </Button>
+              </a>
               <Button size="lg" variant="outline" className="border-gray-200 px-10 py-6 text-lg rounded-full font-bold">
                 View Demo
               </Button>
@@ -92,9 +94,11 @@ export default function SnipPage() {
         <div className="max-w-2xl mx-auto">
           <h2 className="text-4xl font-black mb-4">Ready to Snip?</h2>
           <p className="text-blue-200 mb-8 text-lg">Join thousands of researchers saving hours every week.</p>
-          <Button size="lg" className="bg-white text-[#2E5A88] hover:bg-blue-50 px-12 py-6 text-lg rounded-full font-black">
-            Get Snip Free
-          </Button>
+          <a href="/login?mode=signup">
+            <Button size="lg" className="bg-white text-[#2E5A88] hover:bg-blue-50 px-12 py-6 text-lg rounded-full font-black">
+              Get Snip Free
+            </Button>
+          </a>
         </div>
       </section>
 

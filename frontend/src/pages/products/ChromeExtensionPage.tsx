@@ -31,9 +31,11 @@ export default function ChromeExtensionPage() {
               The Scriptant Chrome Extension brings AI-powered document extraction directly into your browser. No switching apps — just right-click and capture.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" className="bg-green-600 hover:bg-green-700 text-white px-10 py-6 text-lg rounded-full font-bold shadow-xl">
-                Add to Chrome <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
+              <a href="/login?mode=signup">
+                <Button size="lg" className="bg-green-600 hover:bg-green-700 text-white px-10 py-6 text-lg rounded-full font-bold shadow-xl">
+                  Add to Chrome <ArrowRight className="ml-2 w-5 h-5" />
+                </Button>
+              </a>
               <Button size="lg" variant="outline" className="border-gray-200 px-10 py-6 text-lg rounded-full font-bold">
                 View Screenshots
               </Button>
@@ -85,9 +87,11 @@ export default function ChromeExtensionPage() {
         <div className="max-w-2xl mx-auto">
           <h2 className="text-4xl font-black mb-4">Add to Chrome Today</h2>
           <p className="text-green-100 mb-8 text-lg">Free forever. No account required for basic use.</p>
-          <Button size="lg" className="bg-white text-green-700 hover:bg-green-50 px-12 py-6 text-lg rounded-full font-black">
-            Install Extension
-          </Button>
+          <a href="/login?mode=signup">
+            <Button size="lg" className="bg-white text-green-700 hover:bg-green-50 px-12 py-6 text-lg rounded-full font-black">
+              Install Extension
+            </Button>
+          </a>
         </div>
       </section>
 

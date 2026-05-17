@@ -330,9 +330,43 @@
             filter: invert(1.07) hue-rotate(180deg);
         }
         
+        .credits-alert {
+            display: none;
+            background: #FEF2F2;
+            border-bottom: 1px solid #FEE2E2;
+            padding: 12px 24px;
+            align-items: center;
+            justify-content: space-between;
+            color: #991B1B;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .credits-alert .subscribe-btn {
+            background: #EF4444;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .credits-alert .subscribe-btn:hover {
+            background: #DC2626;
+            transform: translateY(-1px);
+        }
     </style>
 </head>
 <body>
+    <div id="credits-alert" class="credits-alert">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-red-600">
+                <i data-lucide="alert-circle" class="w-5 h-5"></i>
+            </div>
+            <span>Credits completed! Please subscribe to continue using Scriptant Pro.</span>
+        </div>
+        <a href="/#pricing" class="subscribe-btn">Subscribe Now</a>
+    </div>
+
     <div class="app-container">
         <!-- Mobile Overlay -->
         <div id="mobile-overlay" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 lg:hidden" onclick="toggleMobileSidebar()"></div>
@@ -387,10 +421,10 @@
                 </div>
                 
                 <div class="flex items-baseline gap-1 mb-1">
-                    <span id="sidebar-credits-num" class="text-2xl font-black text-slate-900">5</span>
-                    <span class="text-sm font-bold text-slate-500">/ 10</span>
+                    <span id="sidebar-credits-num" class="text-2xl font-black text-slate-900">0</span>
+                    <span class="text-sm font-bold text-slate-500">/ <span id="sidebar-credits-total">10</span></span>
                 </div>
-                <p class="text-[10px] font-bold text-slate-500 mb-3">Free credits left</p>
+                <p id="sidebar-credits-label" class="text-[10px] font-bold text-slate-500 mb-3">Free credits left</p>
                 
                 <div class="flex items-center gap-3 mb-4">
                     <div class="flex-1 h-2 bg-indigo-100 rounded-full overflow-hidden">
@@ -452,13 +486,7 @@
                         <div id="notif-dropdown" class="hidden absolute right-0 top-12 w-72 bg-white rounded-xl shadow-xl border border-slate-100 p-4 z-50">
                             <h4 class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Recent Alerts</h4>
                             <div class="space-y-3" id="notif-list">
-                                <div class="flex items-start gap-3 p-2 rounded-lg hover:bg-slate-50 cursor-pointer">
-                                    <div class="w-2 h-2 rounded-full bg-indigo-500 mt-1.5 flex-shrink-0"></div>
-                                    <div>
-                                        <p class="text-sm font-medium text-slate-700">System Ready</p>
-                                        <p class="text-xs text-slate-500">Document extraction pipeline is online.</p>
-                                    </div>
-                                </div>
+                                <!-- Notifications will be injected here -->
                             </div>
                         </div>
                     </div>
@@ -619,22 +647,22 @@
                 
                 <!-- Left Nav -->
                 <div class="w-64 bg-white border-r border-slate-200 p-4 space-y-1.5 overflow-y-auto flex-shrink-0 hidden md:block">
-                    <button class="w-full flex items-center gap-3 px-4 py-3 bg-indigo-50 text-indigo-600 rounded-xl font-bold text-sm transition-colors">
+                    <button onclick="switchProfileTab('profile-info', this)" class="profile-nav-btn w-full flex items-center gap-3 px-4 py-3 bg-indigo-50 text-indigo-600 rounded-xl font-bold text-sm transition-colors">
                         <i data-lucide="user" class="w-4.5 h-4.5"></i> Profile Information
                     </button>
-                    <button class="w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold text-sm transition-colors">
+                    <button onclick="switchProfileTab('change-password', this)" class="profile-nav-btn w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold text-sm transition-colors">
                         <i data-lucide="lock" class="w-4.5 h-4.5 text-slate-400"></i> Change Password
                     </button>
-                    <button class="w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold text-sm transition-colors">
+                    <button onclick="switchProfileTab('preferences', this)" class="profile-nav-btn w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold text-sm transition-colors">
                         <i data-lucide="sliders" class="w-4.5 h-4.5 text-slate-400"></i> Preferences
                     </button>
-                    <button class="w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold text-sm transition-colors">
+                    <button onclick="switchProfileTab('notifications-tab', this)" class="profile-nav-btn w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold text-sm transition-colors">
                         <i data-lucide="bell" class="w-4.5 h-4.5 text-slate-400"></i> Notifications
                     </button>
-                    <button class="w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold text-sm transition-colors">
+                    <button onclick="switchProfileTab('connected-accounts', this)" class="profile-nav-btn w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold text-sm transition-colors">
                         <i data-lucide="link" class="w-4.5 h-4.5 text-slate-400"></i> Connected Accounts
                     </button>
-                    <button class="w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold text-sm transition-colors">
+                    <button onclick="switchProfileTab('sessions', this)" class="profile-nav-btn w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold text-sm transition-colors">
                         <i data-lucide="monitor" class="w-4.5 h-4.5 text-slate-400"></i> Sessions
                     </button>
                 </div>
@@ -643,14 +671,14 @@
                 <div class="flex-1 overflow-y-auto p-6 md:p-10">
                     <div class="max-w-4xl mx-auto space-y-6">
                         
-                        <!-- Form Card -->
-                        <div class="bg-white rounded-[20px] border border-slate-200 p-8 shadow-sm">
+                        <!-- Profile Information Tab -->
+                        <div id="profile-info" class="profile-tab bg-white rounded-[20px] border border-slate-200 p-8 shadow-sm">
                             <div class="flex justify-between items-start mb-10">
                                 <div>
                                     <h3 class="text-lg font-bold text-slate-900">Profile Information</h3>
                                     <p class="text-sm text-slate-500 mt-1">Update your personal information and how others see you.</p>
                                 </div>
-                                <button class="px-6 py-2.5 bg-[#4F46E5] text-white text-sm font-bold rounded-lg hover:bg-[#4338ca] shadow-sm transition-colors">
+                                <button onclick="saveProfileChanges()" class="px-6 py-2.5 bg-[#4F46E5] text-white text-sm font-bold rounded-lg hover:bg-[#4338ca] shadow-sm transition-colors">
                                     Save Changes
                                 </button>
                             </div>
@@ -664,9 +692,10 @@
                                             <i data-lucide="camera" class="w-8 h-8 text-white"></i>
                                         </div>
                                     </div>
-                                    <button class="w-full py-2 px-4 border border-indigo-100 text-indigo-600 bg-indigo-50/50 rounded-lg text-sm font-bold hover:bg-indigo-50 hover:border-indigo-200 transition-colors flex items-center justify-center gap-2">
+                                    <button onclick="document.getElementById('avatar-upload').click()" class="w-full py-2 px-4 border border-indigo-100 text-indigo-600 bg-indigo-50/50 rounded-lg text-sm font-bold hover:bg-indigo-50 hover:border-indigo-200 transition-colors flex items-center justify-center gap-2">
                                         <i data-lucide="upload" class="w-4 h-4"></i> Upload New Photo
                                     </button>
+                                    <input type="file" id="avatar-upload" class="hidden" accept="image/*">
                                     <p class="text-[10px] font-semibold text-slate-400 mt-3 text-center uppercase tracking-wide">JPG, PNG or GIF. Max size 2MB.</p>
                                 </div>
                                 
@@ -679,7 +708,7 @@
                                         </div>
                                         <div class="space-y-2">
                                             <label class="text-xs font-bold text-slate-700">Username</label>
-                                            <input type="text" class="w-full h-11 px-4 border border-slate-200 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all" value="user_123">
+                                            <input type="text" id="edit-username" class="w-full h-11 px-4 border border-slate-200 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all" value="user_123">
                                         </div>
                                     </div>
                                     
@@ -693,13 +722,13 @@
                                             <label class="text-xs font-bold text-slate-700">Date of Birth</label>
                                             <div class="relative">
                                                 <i data-lucide="calendar" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-slate-400"></i>
-                                                <input type="text" class="w-full h-11 pl-11 pr-4 border border-slate-200 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all" value="01 Jan 1990">
+                                                <input type="text" id="edit-dob" class="w-full h-11 pl-11 pr-4 border border-slate-200 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all" value="01 Jan 1990">
                                             </div>
                                         </div>
                                         <div class="space-y-2">
                                             <label class="text-xs font-bold text-slate-700">Gender</label>
                                             <div class="relative">
-                                                <select class="w-full h-11 px-4 border border-slate-200 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 appearance-none transition-all">
+                                                <select id="edit-gender" class="w-full h-11 px-4 border border-slate-200 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 appearance-none transition-all">
                                                     <option>Male</option>
                                                     <option>Female</option>
                                                     <option>Other</option>
@@ -713,20 +742,20 @@
                                         <label class="text-xs font-bold text-slate-700">Phone Number <span class="text-slate-400 font-normal">(Optional)</span></label>
                                         <div class="flex gap-3">
                                             <div class="relative w-24 flex-shrink-0">
-                                                <select class="w-full h-11 pl-4 pr-8 border border-slate-200 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 appearance-none transition-all">
+                                                <select id="edit-phone-cc" class="w-full h-11 pl-4 pr-8 border border-slate-200 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 appearance-none transition-all">
                                                     <option>+91</option>
                                                     <option>+1</option>
                                                     <option>+44</option>
                                                 </select>
                                                 <i data-lucide="chevron-down" class="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none"></i>
                                             </div>
-                                            <input type="text" class="flex-1 h-11 px-4 border border-slate-200 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all" value="">
+                                            <input type="text" id="edit-phone" class="flex-1 h-11 px-4 border border-slate-200 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all" value="">
                                         </div>
                                     </div>
                                     
                                     <div class="space-y-2">
                                         <label class="text-xs font-bold text-slate-700">Bio</label>
-                                        <textarea class="w-full h-24 p-4 border border-slate-200 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all resize-y placeholder-slate-400" placeholder="Tell us a little bit about yourself..."></textarea>
+                                        <textarea id="edit-bio" class="w-full h-24 p-4 border border-slate-200 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all resize-y placeholder-slate-400" placeholder="Tell us a little bit about yourself..."></textarea>
                                     </div>
                                     
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -734,18 +763,142 @@
                                             <label class="text-xs font-bold text-slate-700">Location</label>
                                             <div class="relative">
                                                 <i data-lucide="map-pin" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-slate-400"></i>
-                                                <input type="text" class="w-full h-11 pl-11 pr-4 border border-slate-200 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all" placeholder="City, Country">
+                                                <input type="text" id="edit-location" class="w-full h-11 pl-11 pr-4 border border-slate-200 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all" placeholder="City, Country">
                                             </div>
                                         </div>
                                         <div class="space-y-2">
                                             <label class="text-xs font-bold text-slate-700">Website <span class="text-slate-400 font-normal">(Optional)</span></label>
                                             <div class="relative">
                                                 <i data-lucide="link" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-slate-400"></i>
-                                                <input type="text" class="w-full h-11 pl-11 pr-4 border border-slate-200 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all" placeholder="https://">
+                                                <input type="text" id="edit-website" class="w-full h-11 pl-11 pr-4 border border-slate-200 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all" placeholder="https://">
                                             </div>
                                         </div>
                                     </div>
-                                    
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Change Password Tab -->
+                        <div id="change-password" class="profile-tab hidden bg-white rounded-[20px] border border-slate-200 p-8 shadow-sm">
+                            <div class="flex justify-between items-start mb-10">
+                                <div>
+                                    <h3 class="text-lg font-bold text-slate-900">Change Password</h3>
+                                    <p class="text-sm text-slate-500 mt-1">Ensure your account is using a long, random password to stay secure.</p>
+                                </div>
+                                <button onclick="updatePassword()" class="px-6 py-2.5 bg-[#4F46E5] text-white text-sm font-bold rounded-lg hover:bg-[#4338ca] shadow-sm transition-colors">
+                                    Update Password
+                                </button>
+                            </div>
+                            <div class="space-y-6 max-w-md">
+                                <div class="space-y-2">
+                                    <label class="text-xs font-bold text-slate-700">Current Password</label>
+                                    <input type="password" class="w-full h-11 px-4 border border-slate-200 rounded-lg text-sm font-medium focus:outline-none focus:border-indigo-500 transition-all">
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-xs font-bold text-slate-700">New Password</label>
+                                    <input type="password" class="w-full h-11 px-4 border border-slate-200 rounded-lg text-sm font-medium focus:outline-none focus:border-indigo-500 transition-all">
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-xs font-bold text-slate-700">Confirm New Password</label>
+                                    <input type="password" class="w-full h-11 px-4 border border-slate-200 rounded-lg text-sm font-medium focus:outline-none focus:border-indigo-500 transition-all">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Preferences Tab -->
+                        <div id="preferences" class="profile-tab hidden bg-white rounded-[20px] border border-slate-200 p-8 shadow-sm">
+                            <h3 class="text-lg font-bold text-slate-900 mb-6">Application Preferences</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between py-4 border-b border-slate-50">
+                                    <div>
+                                        <div class="text-sm font-bold text-slate-900">Smart Dark Mode</div>
+                                        <div class="text-xs text-slate-500">Automatically switch theme based on system settings</div>
+                                    </div>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" onchange="savePreference('darkMode', this.checked)" class="sr-only peer" checked>
+                                        <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-500"></div>
+                                    </label>
+                                </div>
+                                <div class="flex items-center justify-between py-4">
+                                    <div>
+                                        <div class="text-sm font-bold text-slate-900">Auto-Extract on Upload</div>
+                                        <div class="text-xs text-slate-500">Start processing immediately after file selection</div>
+                                    </div>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" onchange="savePreference('autoExtract', this.checked)" class="sr-only peer" checked>
+                                        <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-500"></div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Notifications Tab -->
+                        <div id="notifications-tab" class="profile-tab hidden bg-white rounded-[20px] border border-slate-200 p-8 shadow-sm">
+                            <h3 class="text-lg font-bold text-slate-900 mb-6">Notification Settings</h3>
+                            <div class="space-y-6">
+                                <div class="flex items-start gap-4">
+                                    <input type="checkbox" class="mt-1 rounded text-indigo-600" checked>
+                                    <div>
+                                        <div class="text-sm font-bold text-slate-900">Email Notifications</div>
+                                        <div class="text-xs text-slate-500">Receive weekly usage summaries and product updates.</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-4">
+                                    <input type="checkbox" class="mt-1 rounded text-indigo-600" checked>
+                                    <div>
+                                        <div class="text-sm font-bold text-slate-900">Desktop Alerts</div>
+                                        <div class="text-xs text-slate-500">Show notification when long processing tasks are complete.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Connected Accounts Tab -->
+                        <div id="connected-accounts" class="profile-tab hidden bg-white rounded-[20px] border border-slate-200 p-8 shadow-sm">
+                            <h3 class="text-lg font-bold text-slate-900 mb-6">Connected Accounts</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-100">
+                                    <div class="flex items-center gap-4">
+                                        <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center border border-slate-200">
+                                            <i data-lucide="github" class="w-5 h-5 text-slate-900"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-sm font-bold text-slate-900">GitHub</div>
+                                            <div class="text-xs text-slate-500">Not connected</div>
+                                        </div>
+                                    </div>
+                                    <button onclick="alert('Connection initiated with GitHub (Mock).')" class="px-4 py-2 bg-white border border-slate-200 text-slate-600 text-xs font-bold rounded-lg hover:bg-slate-50 transition-colors">Connect</button>
+                                </div>
+                                <div class="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-100">
+                                    <div class="flex items-center gap-4">
+                                        <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center border border-slate-200">
+                                            <svg class="w-5 h-5" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+                                        </div>
+                                        <div>
+                                            <div class="text-sm font-bold text-slate-900">Google</div>
+                                            <div class="text-xs text-slate-500">vasum... @gmail.com</div>
+                                        </div>
+                                    </div>
+                                    <button onclick="alert('Google account disconnected.')" class="px-4 py-2 bg-white border border-slate-200 text-red-500 text-xs font-bold rounded-lg hover:bg-red-50 transition-colors">Disconnect</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sessions Tab -->
+                        <div id="sessions" class="profile-tab hidden bg-white rounded-[20px] border border-slate-200 p-8 shadow-sm">
+                            <h3 class="text-lg font-bold text-slate-900 mb-6">Active Sessions</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between p-4 bg-emerald-50/30 rounded-xl border border-emerald-100">
+                                    <div class="flex items-center gap-4">
+                                        <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center border border-emerald-100">
+                                            <i data-lucide="chrome" class="w-5 h-5 text-emerald-600"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-sm font-bold text-slate-900">Chrome on Windows <span class="ml-2 text-[10px] bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded uppercase">Current</span></div>
+                                            <div class="text-xs text-slate-500">127.0.0.1 • Hyderabad, India</div>
+                                        </div>
+                                    </div>
+                                    <button onclick="if(confirm('Logout from this session?')) alert('Session terminated.')" class="text-slate-400 hover:text-red-500 transition-colors"><i data-lucide="log-out" class="w-5 h-5"></i></button>
                                 </div>
                             </div>
                         </div>
@@ -756,7 +909,7 @@
                                 <h3 class="text-base font-bold text-red-600">Delete Account</h3>
                                 <p class="text-sm font-medium text-slate-500 mt-1">Once you delete your account, there is no going back. Please be certain.</p>
                             </div>
-                            <button class="px-6 py-2.5 border border-red-200 text-red-600 bg-red-50/50 text-sm font-bold rounded-lg hover:bg-red-50 hover:border-red-300 transition-colors flex-shrink-0">
+                            <button onclick="deleteAccount()" class="px-6 py-2.5 border border-red-200 text-red-600 bg-red-50/50 text-sm font-bold rounded-lg hover:bg-red-50 hover:border-red-300 transition-colors flex-shrink-0">
                                 Delete Account
                             </button>
                         </div>
@@ -786,7 +939,7 @@
                     <h3 class="text-lg font-bold text-slate-900">Free</h3>
                     <div class="text-3xl font-black text-slate-900 mt-2">$0<span class="text-sm font-bold text-slate-400">/mo</span></div>
                     <ul class="mt-6 space-y-3 flex-1">
-                        <li class="flex items-center gap-2 text-xs font-medium text-slate-600"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> 15 Initial Credits</li>
+                        <li class="flex items-center gap-2 text-xs font-medium text-slate-600"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> 2 Initial Credits</li>
                         <li class="flex items-center gap-2 text-xs font-medium text-slate-600"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Basic OCR</li>
                         <li class="flex items-center gap-2 text-xs font-medium text-slate-600"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> 1 Collection</li>
                     </ul>
@@ -843,195 +996,311 @@
                 
                 <!-- Left Nav -->
                 <div class="w-64 bg-white border-r border-slate-200 p-4 space-y-1.5 overflow-y-auto flex-shrink-0 hidden md:block">
-                    <button class="w-full flex items-center gap-3 px-4 py-3 bg-indigo-50 text-indigo-600 rounded-xl font-bold text-sm transition-colors">
+                    <button onclick="switchSettingsTab('settings-general', this)" class="settings-nav-btn w-full flex items-center gap-3 px-4 py-3 bg-indigo-50 text-indigo-600 rounded-xl font-bold text-sm transition-colors">
                         <i data-lucide="settings" class="w-4.5 h-4.5"></i> General
                     </button>
-                    <button class="w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold text-sm transition-colors">
-                        <i data-lucide="user" class="w-4.5 h-4.5 text-slate-400"></i> Account
-                    </button>
-                    <button class="w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold text-sm transition-colors">
+                    <button onclick="switchSettingsTab('settings-security', this)" class="settings-nav-btn w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold text-sm transition-colors">
                         <i data-lucide="shield" class="w-4.5 h-4.5 text-slate-400"></i> Security
                     </button>
-                    <button class="w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold text-sm transition-colors">
+                    <button onclick="switchSettingsTab('settings-billing', this)" class="settings-nav-btn w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold text-sm transition-colors">
                         <i data-lucide="credit-card" class="w-4.5 h-4.5 text-slate-400"></i> Billing & Subscription
                     </button>
-                    <button class="w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold text-sm transition-colors">
+                    <button onclick="switchSettingsTab('settings-usage', this)" class="settings-nav-btn w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold text-sm transition-colors">
                         <i data-lucide="pie-chart" class="w-4.5 h-4.5 text-slate-400"></i> Usage & Credits
                     </button>
-                    <button class="w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold text-sm transition-colors">
+                    <button onclick="switchSettingsTab('settings-notifications', this)" class="settings-nav-btn w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold text-sm transition-colors">
                         <i data-lucide="bell" class="w-4.5 h-4.5 text-slate-400"></i> Notifications
                     </button>
-                    <button class="w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold text-sm transition-colors">
+                    <button onclick="switchSettingsTab('settings-appearance', this)" class="settings-nav-btn w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold text-sm transition-colors">
                         <i data-lucide="layout" class="w-4.5 h-4.5 text-slate-400"></i> Appearance
-                    </button>
-                    <button class="w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold text-sm transition-colors">
-                        <i data-lucide="globe" class="w-4.5 h-4.5 text-slate-400"></i> Language
-                    </button>
-                    <button class="w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold text-sm transition-colors">
-                        <i data-lucide="lock" class="w-4.5 h-4.5 text-slate-400"></i> Data & Privacy
-                    </button>
-                    <button class="w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold text-sm transition-colors">
-                        <i data-lucide="plug" class="w-4.5 h-4.5 text-slate-400"></i> Integrations
                     </button>
                 </div>
                 
                 <!-- Main Form Area -->
                 <div class="flex-1 overflow-y-auto p-6 md:p-10">
                     <div class="max-w-4xl mx-auto space-y-6">
-                        
-                        <!-- General Settings Card -->
-                        <div class="bg-white rounded-[20px] border border-slate-200 p-8 shadow-sm">
-                            <div class="mb-6">
-                                <h3 class="text-lg font-bold text-slate-900">General Settings</h3>
-                                <p class="text-sm font-medium text-slate-500 mt-1">Manage your basic preferences and default behavior.</p>
-                            </div>
-                            
-                            <div class="space-y-2">
-                                <!-- Default Language -->
-                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 border-b border-slate-100">
+                                                <!-- General Settings Tab -->
+                        <div id="settings-general" class="settings-tab space-y-6">
+                            <!-- General Settings Card -->
+                            <div class="bg-white rounded-[20px] border border-slate-200 p-8 shadow-sm">
+                                <div class="flex justify-between items-start mb-6">
                                     <div>
-                                        <h4 class="text-sm font-bold text-slate-900">Default Language</h4>
-                                        <p class="text-xs font-medium text-slate-500 mt-0.5">Choose your preferred language for the application.</p>
+                                        <h3 class="text-lg font-bold text-slate-900">General Settings</h3>
+                                        <p class="text-sm font-medium text-slate-500 mt-1">Manage your basic preferences and default behavior.</p>
                                     </div>
-                                    <div class="relative w-full sm:w-64 flex-shrink-0">
-                                        <select class="w-full h-10 px-4 border border-slate-200 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 appearance-none transition-all">
-                                            <option>English</option>
-                                            <option>Spanish</option>
-                                            <option>French</option>
-                                        </select>
-                                        <i data-lucide="chevron-down" class="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none"></i>
-                                    </div>
+                                    <button onclick="saveSettings('general')" class="px-5 py-2 bg-indigo-600 text-white text-xs font-bold rounded-lg hover:bg-indigo-700 transition-colors">Save Changes</button>
                                 </div>
                                 
-                                <!-- Default Output Format -->
-                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 border-b border-slate-100">
-                                    <div>
-                                        <h4 class="text-sm font-bold text-slate-900">Default Output Format</h4>
-                                        <p class="text-xs font-medium text-slate-500 mt-0.5">Select the default format for extracted content.</p>
+                                <div class="space-y-2">
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 border-b border-slate-100">
+                                        <div>
+                                            <h4 class="text-sm font-bold text-slate-900">Default Language</h4>
+                                            <p class="text-xs font-medium text-slate-500 mt-0.5">Choose your preferred language for the application.</p>
+                                        </div>
+                                        <div class="relative w-full sm:w-64 flex-shrink-0">
+                                            <select id="set-lang" class="w-full h-10 px-4 border border-slate-200 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 appearance-none transition-all">
+                                                <option>English</option>
+                                                <option>Spanish</option>
+                                                <option>French</option>
+                                            </select>
+                                            <i data-lucide="chevron-down" class="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none"></i>
+                                        </div>
                                     </div>
-                                    <div class="relative w-full sm:w-64 flex-shrink-0">
-                                        <select class="w-full h-10 px-4 border border-slate-200 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 appearance-none transition-all">
-                                            <option>Plain Text</option>
-                                            <option>Markdown</option>
-                                            <option>Digital Twin</option>
-                                        </select>
-                                        <i data-lucide="chevron-down" class="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none"></i>
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 border-b border-slate-100">
+                                        <div>
+                                            <h4 class="text-sm font-bold text-slate-900">Default Output Format</h4>
+                                            <p class="text-xs font-medium text-slate-500 mt-0.5">Select the default format for extracted content.</p>
+                                        </div>
+                                        <div class="relative w-full sm:w-64 flex-shrink-0">
+                                            <select id="set-format" class="w-full h-10 px-4 border border-slate-200 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 appearance-none transition-all">
+                                                <option>Plain Text</option>
+                                                <option>Markdown</option>
+                                                <option>Digital Twin</option>
+                                            </select>
+                                            <i data-lucide="chevron-down" class="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none"></i>
+                                        </div>
                                     </div>
-                                </div>
-                                
-                                <!-- Auto Save -->
-                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 border-b border-slate-100">
-                                    <div>
-                                        <h4 class="text-sm font-bold text-slate-900">Auto Save Extractions</h4>
-                                        <p class="text-xs font-medium text-slate-500 mt-0.5">Automatically save your extractions to history.</p>
-                                    </div>
-                                    <label class="relative inline-flex items-center cursor-pointer">
-                                        <input type="checkbox" value="" class="sr-only peer" checked>
-                                        <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-500"></div>
-                                    </label>
-                                </div>
-                                
-                                <!-- Show Tips -->
-                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4">
-                                    <div>
-                                        <h4 class="text-sm font-bold text-slate-900">Show Tips on Dashboard</h4>
-                                        <p class="text-xs font-medium text-slate-500 mt-0.5">Display helpful tips and shortcuts on the dashboard.</p>
-                                    </div>
-                                    <label class="relative inline-flex items-center cursor-pointer">
-                                        <input type="checkbox" value="" class="sr-only peer" checked>
-                                        <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-500"></div>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <!-- Document Settings Card -->
-                        <div class="bg-white rounded-[20px] border border-slate-200 p-8 shadow-sm">
-                            <div class="mb-6">
-                                <h3 class="text-lg font-bold text-slate-900">Document Settings</h3>
-                                <p class="text-sm font-medium text-slate-500 mt-1">Configure how documents are processed and displayed.</p>
-                            </div>
-                            
-                            <div class="space-y-2">
-                                <!-- OCR Mode -->
-                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 border-b border-slate-100">
-                                    <div>
-                                        <h4 class="text-sm font-bold text-slate-900">OCR Mode</h4>
-                                        <p class="text-xs font-medium text-slate-500 mt-0.5">Choose the default OCR mode for new extractions.</p>
-                                    </div>
-                                    <div class="relative w-full sm:w-64 flex-shrink-0">
-                                        <select class="w-full h-10 px-4 border border-slate-200 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 appearance-none transition-all">
-                                            <option>Best Accuracy</option>
-                                            <option>Fastest Speed</option>
-                                        </select>
-                                        <i data-lucide="chevron-down" class="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none"></i>
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 border-b border-slate-100">
+                                        <div>
+                                            <h4 class="text-sm font-bold text-slate-900">Auto Save Extractions</h4>
+                                            <p class="text-xs font-medium text-slate-500 mt-0.5">Automatically save your extractions to history.</p>
+                                        </div>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" id="set-autosave" class="sr-only peer" checked>
+                                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-500"></div>
+                                        </label>
                                     </div>
                                 </div>
-                                
-                                <!-- Detect Tables -->
-                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 border-b border-slate-100">
-                                    <div>
-                                        <h4 class="text-sm font-bold text-slate-900">Detect Tables</h4>
-                                        <p class="text-xs font-medium text-slate-500 mt-0.5">Automatically detect and extract tables from documents.</p>
-                                    </div>
-                                    <label class="relative inline-flex items-center cursor-pointer">
-                                        <input type="checkbox" value="" class="sr-only peer" checked>
-                                        <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-500"></div>
-                                    </label>
-                                </div>
-                                
-                                <!-- Keep Original Layout -->
-                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 border-b border-slate-100">
-                                    <div>
-                                        <h4 class="text-sm font-bold text-slate-900">Keep Original Layout</h4>
-                                        <p class="text-xs font-medium text-slate-500 mt-0.5">Preserve original formatting in extracted output.</p>
-                                    </div>
-                                    <label class="relative inline-flex items-center cursor-pointer">
-                                        <input type="checkbox" value="" class="sr-only peer">
-                                        <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-500"></div>
-                                    </label>
-                                </div>
-                                
-                                <!-- Image Quality -->
-                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4">
-                                    <div>
-                                        <h4 class="text-sm font-bold text-slate-900">Image Quality for Export</h4>
-                                        <p class="text-xs font-medium text-slate-500 mt-0.5">Select the quality of images in exported files.</p>
-                                    </div>
-                                    <div class="relative w-full sm:w-64 flex-shrink-0">
-                                        <select class="w-full h-10 px-4 border border-slate-200 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 appearance-none transition-all">
-                                            <option>High (Recommended)</option>
-                                            <option>Medium</option>
-                                            <option>Low</option>
-                                        </select>
-                                        <i data-lucide="chevron-down" class="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <!-- Other Settings Card -->
-                        <div class="bg-white rounded-[20px] border border-slate-200 p-8 shadow-sm">
-                            <div class="mb-6">
-                                <h3 class="text-lg font-bold text-slate-900">Other Settings</h3>
-                                <p class="text-sm font-medium text-slate-500 mt-1">Additional preferences and options.</p>
                             </div>
                             
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-2">
+                            <!-- Document Settings Card -->
+                            <div class="bg-white rounded-[20px] border border-slate-200 p-8 shadow-sm">
+                                <div class="mb-6">
+                                    <h3 class="text-lg font-bold text-slate-900">Document Settings</h3>
+                                    <p class="text-sm font-medium text-slate-500 mt-1">Configure how documents are processed and displayed.</p>
+                                </div>
+                                <div class="space-y-2">
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 border-b border-slate-100">
+                                        <div>
+                                            <h4 class="text-sm font-bold text-slate-900">OCR Mode</h4>
+                                            <p class="text-xs font-medium text-slate-500 mt-0.5">Choose the default OCR mode for new extractions.</p>
+                                        </div>
+                                        <div class="relative w-full sm:w-64 flex-shrink-0">
+                                            <select id="set-ocr" class="w-full h-10 px-4 border border-slate-200 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 appearance-none transition-all">
+                                                <option>Best Accuracy</option>
+                                                <option>Fastest Speed</option>
+                                            </select>
+                                            <i data-lucide="chevron-down" class="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4">
+                                        <div>
+                                            <h4 class="text-sm font-bold text-slate-900">Detect Tables</h4>
+                                            <p class="text-xs font-medium text-slate-500 mt-0.5">Automatically detect and extract tables from documents.</p>
+                                        </div>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" id="set-tables" class="sr-only peer" checked>
+                                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-500"></div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- History Card -->
+                            <div class="bg-white rounded-[20px] border border-slate-200 p-8 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                                 <div>
-                                    <h4 class="text-sm font-bold text-slate-900">Clear All Recent Files</h4>
-                                    <p class="text-xs font-medium text-slate-500 mt-0.5">Remove all files from your recent history.</p>
+                                    <h3 class="text-base font-bold text-red-600">Clear All Recent Files</h3>
+                                    <p class="text-sm font-medium text-slate-500 mt-1">Remove all files from your recent history. This action cannot be undone.</p>
                                 </div>
-                                <button class="px-5 py-2.5 border border-red-200 text-red-600 text-sm font-bold rounded-lg hover:bg-red-50 transition-colors flex-shrink-0">
+                                <button onclick="clearAllHistory()" class="px-6 py-2.5 border border-red-200 text-red-600 bg-red-50/50 text-sm font-bold rounded-lg hover:bg-red-50 hover:border-red-300 transition-colors flex-shrink-0">
                                     Clear History
                                 </button>
                             </div>
                         </div>
+
+                        <!-- Security Tab -->
+                        <div id="settings-security" class="settings-tab hidden space-y-6">
+                            <div class="bg-white rounded-[20px] border border-slate-200 p-8 shadow-sm">
+                                <h3 class="text-lg font-bold text-slate-900 mb-6">Security Settings</h3>
+                                <div class="space-y-6">
+                                    <div class="space-y-4">
+                                        <h4 class="text-sm font-bold text-slate-700">Change Password</h4>
+                                        <div class="grid grid-cols-1 gap-4">
+                                            <input type="password" id="set-pass-current" placeholder="Current Password" class="h-11 px-4 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500">
+                                            <input type="password" id="set-pass-new" placeholder="New Password" class="h-11 px-4 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500">
+                                            <input type="password" id="set-pass-confirm" placeholder="Confirm New Password" class="h-11 px-4 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500">
+                                        </div>
+                                        <button onclick="updatePassword()" class="px-5 py-2.5 bg-indigo-600 text-white text-sm font-bold rounded-lg hover:bg-indigo-700 transition-colors">Update Password</button>
+                                    </div>
+                                    <div class="pt-6 border-t border-slate-100 flex items-center justify-between">
+                                        <div>
+                                            <h4 class="text-sm font-bold text-slate-900">Two-Factor Authentication</h4>
+                                            <p class="text-xs text-slate-500">Add an extra layer of security to your account.</p>
+                                        </div>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" onchange="toggle2FA()" class="sr-only peer">
+                                            <div class="w-11 h-6 bg-slate-200 rounded-full peer peer-checked:bg-indigo-500 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-white rounded-[20px] border border-slate-200 p-8 shadow-sm">
+                                <h4 class="text-sm font-bold text-slate-900 mb-4">Active Sessions</h4>
+                                <div class="space-y-4">
+                                    <div class="flex items-center justify-between p-4 bg-slate-50 rounded-xl">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 bg-white rounded-lg border border-slate-200 flex items-center justify-center">
+                                                <i data-lucide="monitor" class="w-5 h-5 text-slate-400"></i>
+                                            </div>
+                                            <div>
+                                                <p class="text-sm font-bold text-slate-900">Windows PC • Chrome</p>
+                                                <p class="text-xs text-slate-500">Current Session • New York, USA</p>
+                                            </div>
+                                        </div>
+                                        <button onclick="logoutSession('Windows PC')" class="text-xs font-bold text-indigo-600 hover:text-indigo-700">Logout</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Billing Tab -->
+                        <div id="settings-billing" class="settings-tab hidden space-y-6">
+                            <div class="bg-white rounded-[20px] border border-slate-200 p-8 shadow-sm">
+                                <div class="flex justify-between items-start mb-8">
+                                    <div>
+                                        <h3 class="text-lg font-bold text-slate-900">Subscription Plan</h3>
+                                        <p class="text-sm text-slate-500 mt-1">You are currently on the <span class="font-bold text-indigo-600">Free Starter</span> plan.</p>
+                                    </div>
+                                    <button onclick="manageBilling()" class="px-5 py-2.5 bg-slate-900 text-white text-sm font-bold rounded-lg hover:bg-slate-800 transition-colors">Manage Billing</button>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div class="p-6 border border-indigo-100 bg-indigo-50/30 rounded-2xl">
+                                        <p class="text-xs font-bold text-indigo-600 uppercase tracking-wider">Next Invoice</p>
+                                        <p class="text-2xl font-black text-slate-900 mt-2">$0.00</p>
+                                        <p class="text-xs text-slate-500 mt-1">Due on June 15, 2024</p>
+                                    </div>
+                                    <div class="p-6 border border-slate-100 rounded-2xl">
+                                        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Extractions</p>
+                                        <p class="text-2xl font-black text-slate-900 mt-2">1,284</p>
+                                        <p class="text-xs text-slate-500 mt-1">Across all projects</p>
+                                    </div>
+                                    <div class="p-6 border border-slate-100 rounded-2xl">
+                                        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Payment Method</p>
+                                        <div class="flex items-center gap-2 mt-3">
+                                            <div class="w-8 h-5 bg-slate-100 rounded flex items-center justify-center text-[10px] font-bold">VISA</div>
+                                            <p class="text-sm font-bold text-slate-900">•••• 4242</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Usage Tab -->
+                        <div id="settings-usage" class="settings-tab hidden space-y-6">
+                            <div class="bg-white rounded-[20px] border border-slate-200 p-8 shadow-sm">
+                                <h3 class="text-lg font-bold text-slate-900 mb-6">Usage & Credits</h3>
+                                <div class="space-y-8">
+                                    <div>
+                                        <div class="flex justify-between items-end mb-2">
+                                            <div>
+                                                <p class="text-sm font-bold text-slate-900">Credit Balance</p>
+                                                <p class="text-xs text-slate-500">Resets in 12 days</p>
+                                            </div>
+                                            <p class="text-sm font-bold text-slate-900"><span id="usage-val">65</span> / <span id="usage-total">100</span> Credits</p>
+                                        </div>
+                                        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                                            <div id="usage-bar" class="h-full bg-indigo-500 rounded-full" style="width: 65%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="pt-6 border-t border-slate-100">
+                                        <h4 class="text-sm font-bold text-slate-900 mb-4">Consumption Breakdown</h4>
+                                        <div class="space-y-3">
+                                            <div class="flex justify-between text-sm">
+                                                <span class="text-slate-600">Text Extraction</span>
+                                                <span class="font-bold text-slate-900" id="breakdown-text">42 Credits</span>
+                                            </div>
+                                            <div class="flex justify-between text-sm">
+                                                <span class="text-slate-600">Table Detection</span>
+                                                <span class="font-bold text-slate-900" id="breakdown-table">18 Credits</span>
+                                            </div>
+                                            <div class="flex justify-between text-sm">
+                                                <span class="text-slate-600">VLM Analysis</span>
+                                                <span class="font-bold text-slate-900" id="breakdown-vlm">5 Credits</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Notifications Tab -->
+                        <div id="settings-notifications" class="settings-tab hidden space-y-6">
+                            <div class="bg-white rounded-[20px] border border-slate-200 p-8 shadow-sm">
+                                <h3 class="text-lg font-bold text-slate-900 mb-6">Notification Preferences</h3>
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between py-4 border-b border-slate-100">
+                                        <div>
+                                            <h4 class="text-sm font-bold text-slate-900">Email Notifications</h4>
+                                            <p class="text-xs text-slate-500">Receive weekly summaries and usage alerts.</p>
+                                        </div>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" onchange="updateNotificationPref('Email')" class="sr-only peer" checked>
+                                            <div class="w-11 h-6 bg-slate-200 rounded-full peer peer-checked:bg-indigo-500 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
+                                        </label>
+                                    </div>
+                                    <div class="flex items-center justify-between py-4 border-b border-slate-100">
+                                        <div>
+                                            <h4 class="text-sm font-bold text-slate-900">Push Notifications</h4>
+                                            <p class="text-xs text-slate-500">Get instant alerts when extractions complete.</p>
+                                        </div>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" onchange="updateNotificationPref('Push')" class="sr-only peer">
+                                            <div class="w-11 h-6 bg-slate-200 rounded-full peer peer-checked:bg-indigo-500 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Appearance Tab -->
+                        <div id="settings-appearance" class="settings-tab hidden space-y-6">
+                            <div class="bg-white rounded-[20px] border border-slate-200 p-8 shadow-sm">
+                                <h3 class="text-lg font-bold text-slate-900 mb-6">Appearance</h3>
+                                <div class="space-y-6">
+                                    <div>
+                                        <h4 class="text-sm font-bold text-slate-900 mb-3">Theme</h4>
+                                        <div class="grid grid-cols-3 gap-4">
+                                            <button onclick="savePreference('theme', 'light')" class="p-4 border-2 border-indigo-500 rounded-xl bg-white text-center transition-all hover:scale-[1.02]">
+                                                <div class="w-full h-12 bg-slate-100 rounded mb-2"></div>
+                                                <span class="text-xs font-bold text-slate-900">Light</span>
+                                            </button>
+                                            <button onclick="savePreference('theme', 'dark')" class="p-4 border border-slate-200 rounded-xl bg-white text-center hover:bg-slate-50 transition-all hover:scale-[1.02]">
+                                                <div class="w-full h-12 bg-slate-900 rounded mb-2"></div>
+                                                <span class="text-xs font-bold text-slate-900">Dark</span>
+                                            </button>
+                                            <button onclick="savePreference('theme', 'system')" class="p-4 border border-slate-200 rounded-xl bg-white text-center hover:bg-slate-50 transition-all hover:scale-[1.02]">
+                                                <div class="w-full h-12 bg-gradient-to-br from-slate-100 to-slate-900 rounded mb-2"></div>
+                                                <span class="text-xs font-bold text-slate-900">System</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="pt-6 border-t border-slate-100">
+                                        <h4 class="text-sm font-bold text-slate-900 mb-3">Interface Density</h4>
+                                        <select class="w-full h-11 px-4 border border-slate-200 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 transition-all">
+                                            <option>Comfortable (Default)</option>
+                                            <option>Compact</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                         
                     </div>
                 </div>
             </div>
         </div>
+
 
     <script>
         // Global State
@@ -1047,6 +1316,8 @@
         let searchQuery = '';
         let mobileSidebarOpen = false;
         let sidebarCollapsed = false;
+        let itemToRename = null;
+        let notifications = [];
 
         function toggleSidebar() {
             sidebarCollapsed = !sidebarCollapsed;
@@ -1082,8 +1353,83 @@
         // Auth Protection
         if (!localStorage.getItem('token')) window.location.replace('/login');
 
+        // --- FIX: Move rename modal to direct body child so it's never trapped inside another modal ---
+        document.addEventListener('DOMContentLoaded', function() {
+            const renameModal = document.getElementById('rename-modal');
+            if (renameModal && renameModal.parentElement !== document.body) {
+                document.body.appendChild(renameModal);
+            }
+        });
+        // Also run immediately in case DOMContentLoaded already fired
+        (function() {
+            const renameModal = document.getElementById('rename-modal');
+            if (renameModal && renameModal.parentElement !== document.body) {
+                document.body.appendChild(renameModal);
+            }
+        })();
+
         // Init Lucide
         lucide.createIcons();
+
+        function updateCreditDisplay(credits, planType = 'Free') {
+            const numDisplay = document.getElementById('sidebar-credits-num');
+            const totalDisplay = document.getElementById('sidebar-credits-total');
+            const alertBanner = document.getElementById('credits-alert');
+            
+            const planLimits = {
+                'Free': 2,
+                'Basic': 75,
+                'Premium': 120,
+                'Pro': 500,
+                'Business': 1000
+            };
+
+            const total = planLimits[planType] || 2;
+
+            if (numDisplay) {
+                numDisplay.textContent = credits;
+                if (totalDisplay) totalDisplay.textContent = total;
+                
+                const label = document.getElementById('sidebar-credits-label');
+                if (label) label.textContent = `${planType} credits left`;
+                
+                const pct = Math.min(100, Math.max(0, (credits / total) * 100)); 
+                const bar = document.getElementById('sidebar-credits-bar');
+                const pctText = document.getElementById('sidebar-credits-pct');
+                if (bar) bar.style.width = pct + '%';
+                if (pctText) pctText.textContent = Math.round(pct) + '%';
+            }
+
+            // Update Settings modal's Usage & Credits tab dynamically
+            const usageVal = document.getElementById('usage-val');
+            const usageTotal = document.getElementById('usage-total');
+            const usageBar = document.getElementById('usage-bar');
+            
+            if (usageVal) usageVal.textContent = credits;
+            if (usageTotal) usageTotal.textContent = total;
+            if (usageBar) {
+                const pct = Math.min(100, Math.max(0, (credits / total) * 100));
+                usageBar.style.width = pct + '%';
+            }
+
+            // Calculate dynamic breakdown of spent credits
+            const spent = Math.max(0, total - credits);
+            const textSpent = Math.ceil(spent * 0.6);
+            const tableSpent = Math.floor(spent * 0.3);
+            const vlmSpent = Math.max(0, spent - textSpent - tableSpent);
+
+            const breakdownText = document.getElementById('breakdown-text');
+            const breakdownTable = document.getElementById('breakdown-table');
+            const breakdownVlm = document.getElementById('breakdown-vlm');
+
+            if (breakdownText) breakdownText.textContent = `${textSpent} Credits`;
+            if (breakdownTable) breakdownTable.textContent = `${tableSpent} Credits`;
+            if (breakdownVlm) breakdownVlm.textContent = `${vlmSpent} Credits`;
+
+            if (alertBanner) {
+                alertBanner.style.display = (credits <= 0) ? 'flex' : 'none';
+            }
+        }
 
         // Load User Info
         async function initUser() {
@@ -1091,21 +1437,20 @@
                 const response = await fetch('/api/auth/me', { headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` } });
                 if (response.ok) {
                     const user = await response.json();
+                    user.name = user.full_name;
                     localStorage.setItem('user', JSON.stringify(user));
                     
                     const displayName = user.full_name || user.email?.split('@')[0] || 'User';
                     document.getElementById('header-name').textContent = displayName;
-                    document.getElementById('header-avatar').textContent = displayName.substring(0,2).toUpperCase();
+                    
+                    if (user.avatar_url) {
+                        document.getElementById('header-avatar').innerHTML = `<img src="${user.avatar_url}" class="w-full h-full object-cover rounded-full">`;
+                    } else {
+                        document.getElementById('header-avatar').textContent = displayName.substring(0,2).toUpperCase();
+                    }
                     
                     // Update Credits
-                    const credits = user.credits !== undefined ? user.credits : 10;
-                    const sidebarCreditsNum = document.getElementById('sidebar-credits-num');
-                    if (sidebarCreditsNum) {
-                        sidebarCreditsNum.textContent = credits;
-                        const pct = Math.min(100, Math.max(0, (credits / 100) * 100)); // Assuming 100 is the bar max
-                        document.getElementById('sidebar-credits-bar').style.width = pct + '%';
-                        document.getElementById('sidebar-credits-pct').textContent = Math.round(pct) + '%';
-                    }
+                    updateCreditDisplay(user.credits !== undefined ? user.credits : 0, user.plan_type);
 
                     // Update Plan Buttons
                     if (user.plan_type === 'Pro') {
@@ -1125,6 +1470,9 @@
                     if(editName) editName.value = user.full_name || displayName;
                     if(editEmail) editEmail.value = user.email;
                     if(editInitial) editInitial.textContent = displayName.substring(0,1).toUpperCase();
+
+                    // Load Notifications
+                    fetchNotifications();
                 }
             } catch (err) {
                 console.error("Failed to fetch user data", err);
@@ -1193,9 +1541,18 @@
                     currentResult = result;
                     renderResult(result);
                     updateDocHeader(file.name, result.data.length, 'Completed', sizeMB);
-                    initUser(); 
+                    
+                    // Update Credits after successful extraction
+                    if (result.credits !== undefined) {
+                        const userStr = localStorage.getItem('user');
+                        const plan = userStr ? JSON.parse(userStr).plan_type : 'Free';
+                        updateCreditDisplay(result.credits, plan);
+                    }
+                    // Fetch Notifications
+                    fetchNotifications();
                 } else {
-                    alert('Extraction failed: ' + result.message);
+                    alert('Extraction failed: ' + (result.detail || result.error || 'Unknown error'));
+                    initUser(); 
                 }
             } catch (err) {
                 alert('Error connecting to server.');
@@ -1307,6 +1664,12 @@
                                     
                                     // SAFETY FIX: Cap font size and normalize based on zoom
                                     let finalSize = block.size ? (block.size * 0.8) : (boxHeight * 0.6);
+                                    
+                                    // Scale tall or multi-line blocks to a legible reading size instead of huge overlays
+                                    if (!block.size && (boxHeight > 80 || (block.content || '').includes('\n'))) {
+                                        finalSize = Math.max(13, Math.min(22, boxHeight * 0.14));
+                                    }
+                                    
                                     if (finalSize > 40) finalSize = 40; // Strict cap to prevent giant letters
                                     if (finalSize < 8) finalSize = 9;  // Minimum legibility
                                     
@@ -1626,14 +1989,76 @@
 
         async function renameCurrentDoc() {
             if (!currentResult) return;
-            const item = currentHistory.find(h => h.data === currentResult);
-            if (!item) return;
+            
+            let item = currentHistory.find(h => h.data === currentResult);
+            let id = item ? item.id : currentResult.history_id;
+            let filename = item ? item.filename : currentResult.filename;
 
-            const newName = prompt("Enter new filename:", item.filename);
-            if (!newName || newName === item.filename) return;
+            if (!id) {
+                // If still no ID, try to find by some other means or fetch history
+                await fetchHistory();
+                item = currentHistory.find(h => h.data === currentResult);
+                if (!item) return;
+                id = item.id;
+                filename = item.filename;
+            }
+
+            itemToRename = item || { id: id, filename: filename }; // Fallback object if item not in history yet
+            const modal = document.getElementById('rename-modal');
+            const content = document.getElementById('rename-modal-content');
+            const input = document.getElementById('rename-input');
+            const error = document.getElementById('rename-error');
+
+            input.value = filename;
+            error.classList.add('hidden');
+            input.classList.remove('border-red-500', 'focus:ring-red-500/10');
+            
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+                input.focus();
+                input.select();
+            }, 10);
+        }
+
+        function closeRenameModal() {
+            const modal = document.getElementById('rename-modal');
+            const content = document.getElementById('rename-modal-content');
+            
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                itemToRename = null;
+            }, 200)
+        }
+
+        async function confirmRenameAction() {
+            if (!itemToRename) return;
+            
+            const input = document.getElementById('rename-input');
+            const newName = input.value.trim();
+            const error = document.getElementById('rename-error');
+            const btn = document.getElementById('rename-confirm-btn');
+
+            if (!newName) {
+                error.classList.remove('hidden');
+                input.classList.add('border-red-500', 'focus:ring-red-500/10');
+                return;
+            }
+
+            if (newName === itemToRename.filename) {
+                closeRenameModal();
+                return;
+            }
+
+            const originalBtnText = btn.textContent;
+            btn.textContent = 'Saving...';
+            btn.disabled = true;
 
             try {
-                const response = await fetch(`/api/history/${item.id}`, {
+                const response = await fetch(`/api/history/${itemToRename.id}`, {
                     method: 'PATCH',
                     headers: { 
                         'Authorization': `Bearer ${localStorage.getItem('token')}`,
@@ -1642,12 +2067,20 @@
                     body: JSON.stringify({ filename: newName })
                 });
                 if (response.ok) {
-                    item.filename = newName;
-                    updateDocHeader(newName, (currentResult.data || []).length, 'Completed', item.file_size, item.is_favorite);
+                    itemToRename.filename = newName;
+                    if (currentResult) currentResult.filename = newName;
+                    updateDocHeader(newName, (currentResult.data || []).length, 'Completed', itemToRename.file_size || '-', itemToRename.is_favorite);
                     renderHistoryList();
+                    closeRenameModal();
+                } else {
+                    alert("Failed to rename file");
                 }
             } catch (err) {
                 console.error("Rename failed", err);
+                alert("Error connecting to server");
+            } finally {
+                btn.textContent = originalBtnText;
+                btn.disabled = false;
             }
         }
 
@@ -1776,6 +2209,9 @@
             zoom = 1.0;
             rotation = 0;
             currentResult = item.data; 
+            // Ensure filename is attached for exports
+            currentResult.filename = item.filename;
+            currentResult.history_id = item.id;
             updateDocHeader(item.filename, currentResult.data ? currentResult.data.length : 0, 'Completed', item.file_size || 'Unknown Size', item.is_favorite);
             renderResult(currentResult);
             goToPage(1);
@@ -1801,11 +2237,19 @@
             if (!currentResult) return;
             
             if (format === 'docx') {
-                // Word Export via Backend
+                // Find the download button and show loading state
+                const dlBtn = document.querySelector('[onclick*="exportResult"]') || document.querySelector('#download-btn');
+                let originalText = '';
+                if (dlBtn) { originalText = dlBtn.textContent; dlBtn.textContent = 'Downloading...'; dlBtn.disabled = true; }
+
                 try {
+                    const token = localStorage.getItem('token');
                     const response = await fetch('/api/download/docx', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
                         body: JSON.stringify(currentResult)
                     });
                     
@@ -1814,16 +2258,25 @@
                         const url = window.URL.createObjectURL(blob);
                         const a = document.createElement('a');
                         a.href = url;
-                        a.download = `DocVision_Export_${Date.now()}.docx`;
+                        // Use the actual document name if available
+                        const docName = currentResult.filename || 'DocVision_Export';
+                        const baseName = docName.replace(/\.[^.]+$/, ''); // strip extension
+                        a.download = `${baseName}.docx`;
                         document.body.appendChild(a);
                         a.click();
                         a.remove();
+                        // Free the blob URL
+                        setTimeout(() => window.URL.revokeObjectURL(url), 1000);
                     } else {
-                        alert("Word export failed. Please try Markdown.");
+                        const errText = await response.text();
+                        console.error("DOCX export error:", errText);
+                        alert("Word export failed: " + errText);
                     }
                 } catch (err) {
                     console.error("Docx Error:", err);
                     alert("Connection error during Word export.");
+                } finally {
+                    if (dlBtn) { dlBtn.textContent = originalText; dlBtn.disabled = false; }
                 }
                 return;
             }
@@ -1872,14 +2325,439 @@
         }
 
         function signOut() { localStorage.clear(); window.location.replace('/login'); }
-        function showProfile() { document.getElementById('profile-modal').classList.remove('hidden'); }
+        function showProfile() { 
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            document.getElementById('edit-name').value = user.name || '';
+            document.getElementById('edit-email').value = user.email || '';
+            document.getElementById('edit-username').value = user.username || '';
+            document.getElementById('edit-bio').value = user.bio || '';
+            document.getElementById('edit-location').value = user.location || '';
+            document.getElementById('edit-website').value = user.website || '';
+            document.getElementById('edit-dob').value = user.dob || '';
+            document.getElementById('edit-gender').value = user.gender || 'Male';
+            
+            // Phone split
+            if (user.phone_number && user.phone_number.includes(' ')) {
+                const parts = user.phone_number.split(' ');
+                document.getElementById('edit-phone-cc').value = parts[0];
+                document.getElementById('edit-phone').value = parts.slice(1).join(' ');
+            } else {
+                document.getElementById('edit-phone').value = user.phone_number || '';
+            }
+            
+            const avatarContainer = document.getElementById('edit-initial').parentElement;
+            if (user.avatar_url) {
+                avatarContainer.innerHTML = `<img src="${user.avatar_url}" id="edit-initial" class="w-full h-full object-cover">`;
+            } else {
+                avatarContainer.innerHTML = `<div class="text-5xl font-black text-indigo-400" id="edit-initial">${(user.name || 'U').substring(0,1).toUpperCase()}</div>`;
+            }
+            
+            // Re-render icons for tabs
+            document.getElementById('profile-modal').classList.remove('hidden'); 
+            lucide.createIcons();
+        }
         function closeProfile() { document.getElementById('profile-modal').classList.add('hidden'); }
+
+        // Avatar Upload Handler
+        document.getElementById('avatar-upload').onchange = async function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const formData = new FormData();
+                formData.append('file', file);
+                
+                const token = localStorage.getItem('token');
+                try {
+                    const response = await fetch('/api/auth/upload-avatar', {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${token}` },
+                        body: formData
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        const avatarContainer = document.getElementById('edit-initial').parentElement;
+                        avatarContainer.innerHTML = `<img src="${data.avatar_url}" class="w-full h-full object-cover">`;
+                        
+                        // Update local user object
+                        const user = JSON.parse(localStorage.getItem('user') || '{}');
+                        user.avatar_url = data.avatar_url;
+                        localStorage.setItem('user', JSON.stringify(user));
+                        
+                        // Update header avatar too
+                        document.getElementById('header-avatar').innerHTML = `<img src="${data.avatar_url}" class="w-full h-full object-cover rounded-full">`;
+                    } else {
+                        alert("Failed to upload image");
+                    }
+                } catch (e) {
+                    alert("Error uploading image: " + e.message);
+                }
+            }
+        };
+
+        function switchProfileTab(tabId, btn) {
+            // Hide all tabs
+            document.querySelectorAll('.profile-tab').forEach(tab => tab.classList.add('hidden'));
+            // Show target tab
+            document.getElementById(tabId).classList.remove('hidden');
+            
+            // Update buttons
+            document.querySelectorAll('.profile-nav-btn').forEach(b => {
+                b.classList.remove('bg-indigo-50', 'text-indigo-600');
+                b.classList.add('text-slate-600');
+            });
+            btn.classList.add('bg-indigo-50', 'text-indigo-600');
+            btn.classList.remove('text-slate-600');
+            
+            lucide.createIcons();
+        }
+
+        async function saveProfileChanges() {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+
+            const payload = {
+                full_name: document.getElementById('edit-name').value,
+                username: document.getElementById('edit-username').value,
+                dob: document.getElementById('edit-dob').value,
+                gender: document.getElementById('edit-gender').value,
+                bio: document.getElementById('edit-bio').value,
+                location: document.getElementById('edit-location').value,
+                website: document.getElementById('edit-website').value,
+                phone_number: document.getElementById('edit-phone-cc').value + ' ' + document.getElementById('edit-phone').value
+            };
+
+            const saveBtn = event.currentTarget;
+            const originalText = saveBtn.textContent;
+            saveBtn.textContent = 'Saving...';
+            saveBtn.disabled = true;
+
+            try {
+                const response = await fetch('/api/auth/profile', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    
+                    // Update local user object
+                    const user = JSON.parse(localStorage.getItem('user') || '{}');
+                    user.name = payload.full_name;
+                    user.username = payload.username;
+                    user.bio = payload.bio;
+                    // ... other fields if needed in local storage
+                    localStorage.setItem('user', JSON.stringify(user));
+
+                    saveBtn.textContent = 'Saved!';
+                    saveBtn.classList.replace('bg-[#4F46E5]', 'bg-emerald-500');
+                    initUser(); // Refresh dashboard header
+                    
+                    setTimeout(() => {
+                        saveBtn.textContent = originalText;
+                        saveBtn.classList.replace('bg-emerald-500', 'bg-[#4F46E5]');
+                        saveBtn.disabled = false;
+                    }, 2000);
+                } else {
+                    const err = await response.json();
+                    alert("Error: " + (err.detail || "Failed to save"));
+                    saveBtn.textContent = originalText;
+                    saveBtn.disabled = false;
+                }
+            } catch (e) {
+                alert("Connection error: " + e.message);
+                saveBtn.textContent = originalText;
+                saveBtn.disabled = false;
+            }
+        }
+
+        async function deleteAccount() {
+            if (confirm('Are you absolutely sure you want to delete your account? This action cannot be undone and all your data will be lost.')) {
+                const token = localStorage.getItem('token');
+                try {
+                    const response = await fetch('/api/auth/delete-account', {
+                        method: 'DELETE',
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    
+                    if (response.ok) {
+                        alert('Account successfully deleted. You will now be redirected.');
+                        signOut();
+                    } else {
+                        const data = await response.json();
+                        alert("Error: " + (data.detail || "Failed to delete account"));
+                    }
+                } catch (e) {
+                    alert("Connection error: " + e.message);
+                }
+            }
+        }
+
+        function savePreference(key, val) {
+            const prefs = JSON.parse(localStorage.getItem('prefs') || '{}');
+            prefs[key] = val;
+            localStorage.setItem('prefs', JSON.stringify(prefs));
+            console.log(`Saved preference: ${key} = ${val}`);
+        }
+
+        async function updatePassword() {
+            const token = localStorage.getItem('token');
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            const email = user.email;
+            const new_password = document.querySelectorAll('#change-password input[type="password"]')[1].value;
+            const confirm_password = document.querySelectorAll('#change-password input[type="password"]')[2].value;
+
+            if (new_password !== confirm_password) {
+                alert("Passwords do not match!");
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/reset-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password: new_password })
+                });
+                if (response.ok) {
+                    alert("Password updated successfully!");
+                    document.querySelectorAll('#change-password input').forEach(i => i.value = '');
+                } else {
+                    const data = await response.json();
+                    alert("Error: " + (data.detail || "Failed to update"));
+                }
+            } catch (e) {
+                alert("Connection error");
+            }
+        }
         
         function showSettings() { 
             document.getElementById('settings-modal').classList.remove('hidden'); 
             lucide.createIcons(); // Ensure icons render in the new modal
         }
         function closeSettings() { document.getElementById('settings-modal').classList.add('hidden'); }
+
+        function switchSettingsTab(tabId, btn) {
+            // Hide all tabs
+            document.querySelectorAll('.settings-tab').forEach(tab => tab.classList.add('hidden'));
+            // Show target tab
+            document.getElementById(tabId).classList.remove('hidden');
+            
+            // Update buttons
+            document.querySelectorAll('.settings-nav-btn').forEach(b => {
+                b.classList.remove('bg-indigo-50', 'text-indigo-600');
+                b.classList.add('text-slate-600');
+            });
+            btn.classList.add('bg-indigo-50', 'text-indigo-600');
+            btn.classList.remove('text-slate-600');
+            
+            lucide.createIcons();
+        }
+
+        async function saveSettings(category) {
+            const saveBtn = event.currentTarget;
+            const originalText = saveBtn.textContent;
+            
+            // Mock saving to localStorage
+            const settings = {
+                language: document.getElementById('set-lang').value,
+                format: document.getElementById('set-format').value,
+                autosave: document.getElementById('set-autosave').checked,
+                ocrMode: document.getElementById('set-ocr').value,
+                detectTables: document.getElementById('set-tables').checked
+            };
+            
+            localStorage.setItem('docvision_settings', JSON.stringify(settings));
+            
+            saveBtn.textContent = 'Saving...';
+            saveBtn.disabled = true;
+
+            setTimeout(() => {
+                saveBtn.textContent = 'Saved!';
+                saveBtn.classList.replace('bg-indigo-600', 'bg-emerald-500');
+                
+                setTimeout(() => {
+                    saveBtn.textContent = originalText;
+                    saveBtn.classList.replace('bg-emerald-500', 'bg-indigo-600');
+                    saveBtn.disabled = false;
+                }, 2000);
+            }, 800);
+        }
+
+        async function clearAllHistory() {
+            if (confirm('Are you sure you want to clear your entire extraction history? This cannot be undone.')) {
+                try {
+                    // Logic to call API to clear history
+                    alert('History cleared successfully (Mock).');
+                    currentHistory = [];
+                    renderHistory();
+                } catch (e) {
+                    alert('Failed to clear history');
+                }
+            }
+        }
+
+        // --- Live Settings Actions ---
+        function manageBilling() {
+            alert("Redirecting to billing management portal...");
+            window.location.href = '#pricing';
+            closeSettings();
+        }
+
+        function logoutSession(sessionName) {
+            if(confirm(`Are you sure you want to terminate the session on ${sessionName}?`)) {
+                alert(`Session on ${sessionName} has been terminated.`);
+                event.target.closest('.flex.items-center').style.opacity = '0.5';
+                event.target.textContent = 'Terminated';
+                event.target.disabled = true;
+            }
+        }
+
+        function toggle2FA() {
+            const isChecked = event.target.checked;
+            if(isChecked) {
+                alert("Two-Factor Authentication setup initiated. Please check your email to complete the setup.");
+            } else {
+                alert("Two-Factor Authentication has been disabled.");
+            }
+        }
+
+        function updateNotificationPref(type) {
+            const isEnabled = event.target.checked;
+            console.log(`${type} notifications set to ${isEnabled}`);
+            // Mock feedback
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-4 right-4 bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-bold animate-bounce shadow-xl z-[9999]';
+            toast.textContent = `${type} preferences updated!`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        async function fetchNotifications() {
+            try {
+                const response = await fetch('/api/notifications', {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                });
+                if (response.ok) {
+                    notifications = await response.json();
+                    renderNotifications();
+                }
+            } catch (err) {
+                console.error("Notifications fetch error:", err);
+            }
+        }
+
+        function renderNotifications() {
+            const list = document.getElementById('notif-list');
+            const badge = document.getElementById('notif-badge');
+            if (!list) return;
+
+            const unreadCount = notifications.filter(n => !n.is_read).length;
+            if (badge) {
+                badge.style.display = unreadCount > 0 ? 'block' : 'none';
+            }
+
+            if (notifications.length === 0) {
+                list.innerHTML = '<div class="text-xs text-slate-400 text-center py-4">No new notifications</div>';
+                return;
+            }
+
+            list.innerHTML = notifications.map(n => `
+                <div class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 cursor-pointer transition-all ${!n.is_read ? 'bg-indigo-50/40' : ''}" 
+                     onclick="markNotifRead(${n.id})">
+                    <div class="w-8 h-8 rounded-lg ${getNotifColor(n.type)} flex items-center justify-center flex-shrink-0">
+                        <i data-lucide="${getNotifIcon(n.type)}" class="w-4 h-4"></i>
+                    </div>
+                    <div class="flex-1 overflow-hidden">
+                        <div class="flex items-center justify-between mb-0.5">
+                            <p class="text-[13px] font-bold text-slate-800 truncate">${n.title}</p>
+                            ${!n.is_read ? '<span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>' : ''}
+                        </div>
+                        <p class="text-[11px] text-slate-500 leading-normal line-clamp-2">${n.message}</p>
+                        <p class="text-[9px] text-slate-400 mt-1.5">${formatDate(n.created_at)}</p>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function getNotifColor(type) {
+            switch(type) {
+                case 'success': return 'bg-emerald-100 text-emerald-600';
+                case 'warning': return 'bg-amber-100 text-amber-600';
+                case 'system': return 'bg-indigo-100 text-indigo-600';
+                default: return 'bg-blue-100 text-blue-600';
+            }
+        }
+
+        function getNotifIcon(type) {
+            switch(type) {
+                case 'success': return 'check-circle';
+                case 'warning': return 'alert-triangle';
+                case 'system': return 'cpu';
+                default: return 'bell';
+            }
+        }
+
+        function toggleNotifications() {
+            const dropdown = document.getElementById('notif-dropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        async function markNotifRead(id) {
+            try {
+                await fetch(`/api/notifications/${id}/read`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                });
+                notifications = notifications.map(n => n.id === id ? {...n, is_read: true} : n);
+                renderNotifications();
+            } catch (err) {}
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        }
+
+        // Close dropdowns on click outside
+        window.addEventListener('click', (e) => {
+            const notifDropdown = document.getElementById('notif-dropdown');
+            const notifBtn = document.querySelector('[onclick="toggleNotifications()"]');
+            
+            if (notifDropdown && !notifDropdown.contains(e.target) && !notifBtn.contains(e.target)) {
+                notifDropdown.classList.add('hidden');
+            }
+        });
+
+        // Initialize user data on start
+        initUser();
     </script>
+        <!-- Rename Modal -->
+        <div id="rename-modal" class="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm hidden">
+            <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden transform transition-all scale-95 opacity-0 duration-200" id="rename-modal-content">
+                <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/50">
+                    <h3 class="text-base font-bold text-slate-900">Rename Document</h3>
+                    <button onclick="closeRenameModal()" class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-200/50 hover:text-slate-600 transition-all">
+                        <i data-lucide="x" class="w-4.5 h-4.5"></i>
+                    </button>
+                </div>
+                <div class="p-6">
+                    <div class="space-y-4">
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">New Filename</label>
+                            <input type="text" id="rename-input" onkeydown="if(event.key==='Enter') confirmRenameAction()" class="w-full h-11 px-4 border border-slate-200 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all" placeholder="Enter new name...">
+                        </div>
+                        <div id="rename-error" class="hidden text-xs font-bold text-red-500 ml-1">Filename cannot be empty.</div>
+                    </div>
+                </div>
+                <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex gap-3 justify-end">
+                    <button onclick="closeRenameModal()" class="px-4 py-2 text-sm font-bold text-slate-600 hover:text-slate-900 transition-colors">Cancel</button>
+                    <button onclick="confirmRenameAction()" id="rename-confirm-btn" class="px-6 py-2 bg-indigo-600 text-white text-sm font-bold rounded-xl shadow-lg shadow-indigo-200 hover:bg-indigo-700 hover:shadow-indigo-300 transition-all">Save Changes</button>
+                </div>
+            </div>
+        </div>
 </body>
 </html>

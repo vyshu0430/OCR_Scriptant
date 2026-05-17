@@ -113,6 +113,7 @@ class DocumentPipeline:
         Now supports Batch Processing to prevent memory OOM on large files.
         """
         print(f"Processing file: {file_path}")
+        is_image_file = file_path.lower().endswith((".png", ".jpg", ".jpeg"))
         
         if file_path.lower().endswith(".pdf"):
             # Fallback to OCR (Convert to images)
@@ -169,26 +170,70 @@ class DocumentPipeline:
                     
                     # --- VISION-FIRST STRATEGY (FOR COMPLEX VISUALS) ---
                     # 1. Check if we should use Vision-First (Solution 4)
-                    # Triggers for: Handwritting, ID Cards, Certificates, or very complex forms.
-                    if self._should_use_vision_first(image):
-                        print(f"🚀 [VISION-SPATIAL] Page {page_abs_idx+1}: Detecting ID/Complex Form. Using Groq/Gemini...")
+                    # Triggers for: Handwriting, ID Cards, Certificates, or very complex forms.
+                    if self._should_use_vision_first(image, is_image_file=is_image_file):
+                        print(f"🚀 [VISION-SPATIAL] Page {page_abs_idx+1}: Routing to VLM (Groq/Gemini)...")
                         
                         # Use Groq if available, otherwise Gemini
                         provider = "groq" if self.vlm_engine.groq_key else "gemini"
-                        full_page_content = self.vlm_engine.analyze_image(image, prompt="Extract all text and formulas as a JSON array of blocks with content and bbox [ymin, xmin, ymax, xmax] (0-1000). Output ONLY the JSON.")
+                        vlm_prompt = (
+                            "You are a high-fidelity document digitizer. "
+                            "Extract all text, handwriting, and equations from the image.\n\n"
+                            "Format your response as a JSON array of objects. "
+                            "Each object MUST contain EXACTLY these three keys and no others:\n"
+                            "1. \"type\": a string that is either \"text\" (for headings, paragraphs, or lists) or \"formula\" (for LaTeX equations).\n"
+                            "2. \"content\": a string containing the exact transcribed text or LaTeX formula of that block.\n"
+                            "3. \"bbox\": a list of four integers/floats [ymin, xmin, ymax, xmax] representing coordinates in the image.\n\n"
+                            "Example output format:\n"
+                            "[\n"
+                            "  {\"type\": \"text\", \"content\": \"We Start With Good\", \"bbox\": [100, 50, 200, 950]},\n"
+                            "  {\"type\": \"text\", \"content\": \"Because all businesses should be doing something good.\", \"bbox\": [300, 50, 450, 950]}\n"
+                            "]\n\n"
+                            "CRITICAL: Output ONLY the valid JSON array inside a ```json ... ``` codeblock. No other commentary or extra keys."
+                        )
+                        full_page_content = self.vlm_engine.analyze_image(image, prompt=vlm_prompt, raw_prompt=True)
                         
                         # Parse the VLM's JSON response
                         blocks = []
                         try:
                             # Clean the output (remove markdown code blocks if present)
-                            clean_json = full_page_content.strip().replace("```json", "").replace("```", "")
-                            vlm_blocks = json.loads(clean_json)
+                            clean_json = full_page_content.strip()
+                            if "```json" in clean_json:
+                                clean_json = clean_json.split("```json")[1].split("```")[0].strip()
+                            elif "```" in clean_json:
+                                clean_json = clean_json.split("```")[1].split("```")[0].strip()
                             
+                            # Find first [ and last ] to extract the JSON array safely
+                            start_idx = clean_json.find('[')
+                            end_idx = clean_json.rfind(']')
+                            if start_idx != -1 and end_idx != -1:
+                                clean_json = clean_json[start_idx:end_idx+1]
+                            
+                            vlm_blocks = []
+                            try:
+                                vlm_blocks = json.loads(clean_json)
+                            except Exception as json_err:
+                                print(f"  ↳ [JSON ERROR] Standard json.loads failed: {json_err}. Trying ast.literal_eval...")
+                                import ast
+                                vlm_blocks = ast.literal_eval(clean_json)
+                                
                             for b in vlm_blocks:
                                 # Standardize bbox format from different AI models
                                 box = b.get('bbox', [0,0,0,0])
                                 if len(box) == 4:
                                     ymin, xmin, ymax, xmax = box
+                                    
+                                    # Normalize box coordinates if they are floats (like 0.28, 0.63)
+                                    # Since some models return floats (0 to 1.0) instead of 0 to 1000
+                                    if any(isinstance(val, float) and val <= 1.0 for val in box):
+                                        ymin, xmin, ymax, xmax = [int(val * 1000) for val in box]
+                                        
+                                    # Wide line-spanning coordinates for single-column vision layouts
+                                    # This guarantees handwriting has full room to expand horizontally without wrapping.
+                                    if b.get('type', 'text') in ['text', 'title', 'header']:
+                                        xmin = 50
+                                        xmax = 950
+                                        
                                     # Map 0-1000 coordinates to actual pixel coordinates
                                     px_bbox = [
                                         (xmin / 1000) * image.width,
@@ -196,21 +241,59 @@ class DocumentPipeline:
                                         (xmax / 1000) * image.width,
                                         (ymax / 1000) * image.height
                                     ]
+                                    
+                                    # Defensive extraction of block content (handles when VLM hallucinates incorrect keys)
+                                    content = b.get('content', '')
+                                    if not content:
+                                        content = b.get('title') or b.get('formula') or b.get('text') or b.get('value') or ''
+                                        
+                                    if not isinstance(content, str):
+                                        content = str(content)
+                                        
                                     blocks.append({
                                         "type": b.get('type', 'text'),
-                                        "content": b.get('content', ''),
+                                        "content": content.strip(),
                                         "bbox": px_bbox,
                                         "engine": "vlm-spatial"
                                     })
                             print(f"  ↳ Successfully parsed {len(blocks)} spatial blocks from VLM.")
                         except Exception as e:
-                            print(f"  ↳ [PARSE ERROR] VLM did not return valid JSON. Falling back to text mode. Error: {e}")
-                            blocks = [{
-                                "type": "text",
-                                "content": full_page_content,
-                                "bbox": [0, 0, image.width, image.height],
-                                "engine": "vlm-text-fallback"
-                            }]
+                            print(f"  ↳ [PARSE ERROR] VLM did not return valid JSON. Running robust regex/line fallback. Error: {e}")
+                            
+                            # Robust safety fallback: Extract content from dict-like string using regex, or split by line
+                            clean_text = full_page_content.strip()
+                            import re
+                            # Try to extract content values from raw stringified dicts
+                            contents = re.findall(r"(?:'content'|\"content\")\s*:\s*(['\"])(.*?)\1", clean_text)
+                            if contents:
+                                lines = [c[1] for c in contents if c[1].strip()]
+                            else:
+                                # Normal line splitting
+                                lines = [line.strip() for line in clean_text.split('\n') if line.strip() and not line.strip().startswith('[') and not line.strip().startswith(']')]
+                            
+                            if not lines:
+                                lines = [clean_text]
+                                
+                            num_lines = len(lines)
+                            line_height = image.height / (num_lines + 2)
+                            for idx, line_val in enumerate(lines):
+                                ymin = int(((idx + 1) * line_height) / image.height * 1000)
+                                ymax = int(((idx + 1.8) * line_height) / image.height * 1000)
+                                xmin = 50
+                                xmax = 950
+                                
+                                px_bbox = [
+                                    (xmin / 1000) * image.width,
+                                    (ymin / 1000) * image.height,
+                                    (xmax / 1000) * image.width,
+                                    (ymax / 1000) * image.height
+                                ]
+                                blocks.append({
+                                    "type": "text",
+                                    "content": line_val,
+                                    "bbox": px_bbox,
+                                    "engine": "vlm-line-fallback"
+                                })
 
                         # Render for UI
                         buffered = io.BytesIO()
@@ -538,11 +621,16 @@ class DocumentPipeline:
             "pageImages": page_images
         }
 
-    def _should_use_vision_first(self, image):
+    def _should_use_vision_first(self, image, is_image_file=False):
         """
         Determines if we should skip standard OCR and use VLM for the whole page.
-        Triggers for: Handwritting, ID Cards, Certificates, or very complex forms.
+        Triggers for: Handwriting, ID Cards, Certificates, or very complex forms.
         """
+        # If it's a direct image file upload, always use the VLM to ensure perfect extraction
+        if is_image_file:
+            print("  ↳ [PIPELINE] Uploaded file is a direct image. Using VLM Vision-First path for perfect extraction.")
+            return True
+
         # Convert to CV2 for analysis
         image_cv = cv2.cvtColor(np.array(image), cv2.COLOR_RGB2BGR)
         
@@ -554,11 +642,14 @@ class DocumentPipeline:
             print("  ↳ [DETECTOR] Photo detected. Switching to Vision-First ID Mode.")
             return True
             
-        # 2. Check for "ID-like" keywords in a quick low-res OCR pass
-        # (Skip for now to keep it fast, but could be added)
-        
-        # 3. Check for extremely dense, small text regions
-        # ... existing logic ...
+        # 2. Heuristic check for potential handwriting or scanned handwritten pages:
+        # If the page has high contour complexity and we have Groq/Gemini enabled,
+        # we can route scanned/complex documents to VLM for perfect extraction.
+        contours, _ = cv2.findContours(cv2.Canny(gray, 50, 150), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        if len(contours) > 800 and (self.vlm_engine.groq_key or self.vlm_engine.gemini_key):
+            print(f"  ↳ [DETECTOR] High visual complexity ({len(contours)} contours) detected. Routing to VLM.")
+            return True
+
         return False
 
     def _refine_and_merge_blocks(self, blocks):

@@ -31,9 +31,11 @@ export default function SecureConversionPage() {
               For organizations handling sensitive documents — legal, medical, financial — our Secure Conversion Service provides the highest levels of data protection and compliance.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" className="bg-indigo-600 hover:bg-indigo-700 text-white px-10 py-6 text-lg rounded-full font-bold shadow-xl">
-                Talk to Sales <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
+              <a href="/login?mode=signup">
+                <Button size="lg" className="bg-indigo-600 hover:bg-indigo-700 text-white px-10 py-6 text-lg rounded-full font-bold shadow-xl">
+                  Talk to Sales <ArrowRight className="ml-2 w-5 h-5" />
+                </Button>
+              </a>
               <Button size="lg" variant="outline" className="border-gray-200 px-10 py-6 text-lg rounded-full font-bold">
                 Request Demo
               </Button>
@@ -103,9 +105,11 @@ export default function SecureConversionPage() {
           <ShieldCheck className="w-16 h-16 text-indigo-200 mx-auto mb-6" />
           <h2 className="text-4xl font-black mb-4">Your Data Stays Yours</h2>
           <p className="text-indigo-200 mb-8 text-lg">Schedule a security review with our team. No commitment required.</p>
-          <Button size="lg" className="bg-white text-indigo-700 hover:bg-indigo-50 px-12 py-6 text-lg rounded-full font-black">
-            Schedule a Call
-          </Button>
+          <a href="/login?mode=signup">
+            <Button size="lg" className="bg-white text-indigo-700 hover:bg-indigo-50 px-12 py-6 text-lg rounded-full font-black">
+              Schedule a Call
+            </Button>
+          </a>
         </div>
       </section>
 

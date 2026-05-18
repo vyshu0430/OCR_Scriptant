@@ -141,7 +141,10 @@ class DocumentPipeline:
         # Initialize Native Processors
         native_pdf = None
         if file_path.lower().endswith(".pdf"):
-            native_pdf = PdfNativeProcessor()
+            native_pdf = PdfNativeProcessor(
+                text_recognizer=self.text_recognizer,
+                vlm_engine=self.vlm_engine
+            )
         
         # Process in batches
         for start_idx in range(0, total_pages, batch_size):
@@ -172,7 +175,7 @@ class DocumentPipeline:
                     # 1. Check if we should use Vision-First (Solution 4)
                     # Triggers for: Handwriting, ID Cards, Certificates, or very complex forms.
                     if self._should_use_vision_first(image, is_image_file=is_image_file):
-                        print(f"🚀 [VISION-SPATIAL] Page {page_abs_idx+1}: Routing to VLM (Groq/Gemini)...")
+                        print(f"[VISION-SPATIAL] Page {page_abs_idx+1}: Routing to VLM (Groq/Gemini)...")
                         
                         # Use Groq if available, otherwise Gemini
                         provider = "groq" if self.vlm_engine.groq_key else "gemini"
@@ -213,7 +216,7 @@ class DocumentPipeline:
                             try:
                                 vlm_blocks = json.loads(clean_json)
                             except Exception as json_err:
-                                print(f"  ↳ [JSON ERROR] Standard json.loads failed: {json_err}. Trying ast.literal_eval...")
+                                print(f"  -> [JSON ERROR] Standard json.loads failed: {json_err}. Trying ast.literal_eval...")
                                 import ast
                                 vlm_blocks = ast.literal_eval(clean_json)
                                 
@@ -256,9 +259,9 @@ class DocumentPipeline:
                                         "bbox": px_bbox,
                                         "engine": "vlm-spatial"
                                     })
-                            print(f"  ↳ Successfully parsed {len(blocks)} spatial blocks from VLM.")
+                            print(f"  -> Successfully parsed {len(blocks)} spatial blocks from VLM.")
                         except Exception as e:
-                            print(f"  ↳ [PARSE ERROR] VLM did not return valid JSON. Running robust regex/line fallback. Error: {e}")
+                            print(f"  -> [PARSE ERROR] VLM did not return valid JSON. Running robust regex/line fallback. Error: {e}")
                             
                             # Robust safety fallback: Extract content from dict-like string using regex, or split by line
                             clean_text = full_page_content.strip()
@@ -348,6 +351,7 @@ class DocumentPipeline:
                     # If the image is a certificate, the logo is usually in the top corners or top-center.
                     # We'll look for non-text regions later if the layout engine finds nothing.
 
+                    fig_count = 0
                     for j, block in enumerate(layout):
                         segment_image = block.crop_image(image_cv)
                         block_type = block.type
@@ -361,12 +365,33 @@ class DocumentPipeline:
                             fig_pil.save(fig_buffered, format="PNG")
                             fig_base64 = base64.b64encode(fig_buffered.getvalue()).decode('utf-8')
                             
-                            temp_blocks.append({
+                            # Run OCR to extract printed content from the image
+                            extracted_text = ""
+                            try:
+                                if segment_image is not None and segment_image.size > 0:
+                                    ocr_text, _ = self.text_recognizer.predict(segment_image)
+                                    if ocr_text and ocr_text.strip():
+                                        extracted_text = ocr_text.strip()
+                            except Exception as ex:
+                                print(f"Error running OCR on layout image/logo/figure: {ex}")
+
+                            block_data = {
                                 "type": "image",
                                 "content": f"data:image/png;base64,{fig_base64}",
                                 "bbox": bbox,
                                 "engine": "layout-snipper"
-                            })
+                            }
+                            if extracted_text:
+                                block_data["extracted_text"] = extracted_text
+                                block_data["description"] = f"Extracted Text: {extracted_text}"
+                                
+                            temp_blocks.append(block_data)
+                            
+                            label = f"Image ({block_type})"
+                            if extracted_text:
+                                accumulated_md.append(f"\n![{label}](data:image/png;base64,{fig_base64})\n\n> **Extracted Text from Image:** {extracted_text}\n")
+                            else:
+                                accumulated_md.append(f"\n![{label}](data:image/png;base64,{fig_base64})\n")
                             continue
 
                         # --- 2. MATH EXTRACTION ---
@@ -524,6 +549,22 @@ class DocumentPipeline:
                                 prompt="describe this image detailedly. if it is a flowchart or graph, provide mermaid.js code."
                             )
                             
+                            # Run OCR to extract printed content from the image
+                            extracted_text = ""
+                            try:
+                                if segment_image is not None and segment_image.size > 0:
+                                    ocr_text, _ = self.text_recognizer.predict(segment_image)
+                                    if ocr_text and ocr_text.strip():
+                                        extracted_text = ocr_text.strip()
+                            except Exception as ex:
+                                print(f"Error running OCR on layout figure block: {ex}")
+                            
+                            if extracted_text:
+                                if description:
+                                    description = f"Extracted Text: {extracted_text}\n\nDescription: {description}"
+                                else:
+                                    description = f"Extracted Text: {extracted_text}"
+
                             label = f"Fig {fig_count}: Image"
                             if description and len(description) > 5:
                                  label = f"Fig {fig_count}: {description[:40]}..." 
@@ -533,7 +574,8 @@ class DocumentPipeline:
                                 "bbox": bbox,
                                 "content": f"data:image/png;base64,{crop_base64}",
                                 "label": label,
-                                "description": description
+                                "description": description,
+                                "extracted_text": extracted_text
                             })
                             accumulated_md.append(f"\n![{label}](data:image/png;base64,{crop_base64})\n\n> {description}\n")
 
@@ -628,7 +670,7 @@ class DocumentPipeline:
         """
         # If it's a direct image file upload, always use the VLM to ensure perfect extraction
         if is_image_file:
-            print("  ↳ [PIPELINE] Uploaded file is a direct image. Using VLM Vision-First path for perfect extraction.")
+            print("  -> [PIPELINE] Uploaded file is a direct image. Using VLM Vision-First path for perfect extraction.")
             return True
 
         # Convert to CV2 for analysis
@@ -639,7 +681,7 @@ class DocumentPipeline:
         face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
         faces = face_cascade.detectMultiScale(gray, 1.1, 4)
         if len(faces) > 0:
-            print("  ↳ [DETECTOR] Photo detected. Switching to Vision-First ID Mode.")
+            print("  -> [DETECTOR] Photo detected. Switching to Vision-First ID Mode.")
             return True
             
         # 2. Heuristic check for potential handwriting or scanned handwritten pages:
@@ -647,7 +689,7 @@ class DocumentPipeline:
         # we can route scanned/complex documents to VLM for perfect extraction.
         contours, _ = cv2.findContours(cv2.Canny(gray, 50, 150), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         if len(contours) > 800 and (self.vlm_engine.groq_key or self.vlm_engine.gemini_key):
-            print(f"  ↳ [DETECTOR] High visual complexity ({len(contours)} contours) detected. Routing to VLM.")
+            print(f"  -> [DETECTOR] High visual complexity ({len(contours)} contours) detected. Routing to VLM.")
             return True
 
         return False

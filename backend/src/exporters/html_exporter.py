@@ -33,12 +33,20 @@ class HtmlExporter:
                         full_html += f"<div class='math'>$${block.get('latex', content)}$$</div>"
                         if 'image' in block:
                              full_html += f"<img src='{block['image']}' /><br>"
-                    elif b_type == 'figure':
-                        if 'image' in block:
-                             full_html += f"<img src='{block['image']}' />"
-                        full_html += f"<p><i>{block.get('label', '')}</i></p>"
-                        if block.get('content'):
-                            full_html += f"<p>{block.get('content')}</p>"
+                    elif b_type in ['figure', 'image']:
+                        img_data = block.get('image') or block.get('content')
+                        if img_data and img_data.startswith("data:image"):
+                             full_html += f"<img src='{img_data}' />"
+                        
+                        label = block.get('label')
+                        if not label and b_type == 'image':
+                            label = f"Image ({block.get('engine', 'extracted')})"
+                        if label:
+                            full_html += f"<p style='text-align: center;'><i>{label}</i></p>"
+                            
+                        desc = block.get('description') or block.get('extracted_text')
+                        if desc and desc != label:
+                            full_html += f"<p style='text-align: center;'>{desc}</p>"
                     elif b_type == 'table':
                         full_html += block.get('html', '')
                 

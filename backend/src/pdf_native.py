@@ -4,8 +4,10 @@ import base64
 import io
 
 class PdfNativeProcessor:
-    def __init__(self):
+    def __init__(self, text_recognizer=None, vlm_engine=None):
         self.figure_count = 0
+        self.text_recognizer = text_recognizer
+        self.vlm_engine = vlm_engine
 
     def process_page(self, doc_or_path, page_idx: int):
         """
@@ -84,22 +86,50 @@ class PdfNativeProcessor:
                 label = f"Fig {self.figure_count}: Embedded Image"
                 
                 # Extract image snip
+                image_url = ""
+                extracted_text = ""
                 try:
+                    import cv2
                     # Clip based on bbox
                     pix_snip = page.get_pixmap(clip=fitz.Rect(b['bbox']), dpi=144)
                     snip_bytes = pix_snip.tobytes("png")
                     snip_base64 = base64.b64encode(snip_bytes).decode('utf-8')
                     image_url = f"data:image/png;base64,{snip_base64}"
-                except:
-                    image_url = ""
+                    
+                    # Run OCR to extract printed content from the image
+                    if self.text_recognizer:
+                        nparr = np.frombuffer(snip_bytes, np.uint8)
+                        img_cv = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
+                        if img_cv is not None and img_cv.size > 0:
+                            ocr_text, _ = self.text_recognizer.predict(img_cv)
+                            if ocr_text and ocr_text.strip():
+                                extracted_text = ocr_text.strip()
+                except Exception as ex:
+                    print(f"Error OCR-ing embedded image: {ex}")
+                    # keep image_url fallback if get_pixmap succeeded
+                    try:
+                        pix_snip = page.get_pixmap(clip=fitz.Rect(b['bbox']), dpi=144)
+                        snip_bytes = pix_snip.tobytes("png")
+                        snip_base64 = base64.b64encode(snip_bytes).decode('utf-8')
+                        image_url = f"data:image/png;base64,{snip_base64}"
+                    except:
+                        image_url = ""
 
-                page_blocks.append({
+                block_data = {
                     "type": "image",
                     "bbox": b['bbox'],
                     "label": label,
                     "content": image_url
-                })
-                if image_url:
+                }
+                if extracted_text:
+                    block_data["extracted_text"] = extracted_text
+                    block_data["description"] = f"Extracted Text: {extracted_text}"
+                    
+                page_blocks.append(block_data)
+                
+                if extracted_text:
+                    full_markdown.append(f"\n![{label}]({image_url})\n\n> **Extracted Text from Image:** {extracted_text}\n")
+                elif image_url:
                     full_markdown.append(f"\n![{label}]({image_url})\n")
                 else:
                     full_markdown.append(f"\n> **{label}**\n")

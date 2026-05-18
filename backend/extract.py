@@ -75,8 +75,20 @@ def list_to_markdown(blocks):
         elif b_type == 'table':
             html = block.get('html', '')
             md_output += f"\n{html}\n\n"
-        elif b_type == 'figure':
-            md_output += f"![Figure]({block.get('bbox')})\n\n"
+        elif b_type in ['figure', 'image']:
+            img_data = block.get('image') or block.get('content')
+            label = block.get('label')
+            if not label:
+                label = f"Image ({block.get('engine', 'extracted')})" if b_type == 'image' else "Figure"
+            
+            if img_data and img_data.startswith("data:image"):
+                md_output += f"![{label}]({img_data})\n\n"
+            else:
+                md_output += f"![{label}]({block.get('bbox')})\n\n"
+                
+            desc = block.get('description') or block.get('extracted_text')
+            if desc:
+                md_output += f"> **Extracted/Description:** {desc}\n\n"
     return md_output
 
 def main():

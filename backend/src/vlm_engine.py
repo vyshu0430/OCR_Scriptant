@@ -54,13 +54,13 @@ class VLMEngine:
         if self.groq_key:
             res = self._analyze_groq(image, combined_prompt, raw_prompt=raw_prompt)
             if "Error" not in res: return res
-            print(f"  ↳ [GROQ FAILED] Falling back to Gemini... Error: {res}")
+            print(f"  -> [GROQ FAILED] Falling back to Gemini... Error: {res}")
             
         # 2. Try Gemini (Fallback)
         if self.gemini_key:
             res = self._analyze_gemini(image, combined_prompt, raw_prompt=raw_prompt)
             if "Error" not in res: return res
-            print(f"  ↳ [GEMINI FAILED] Falling back to OpenAI... Error: {res}")
+            print(f"  -> [GEMINI FAILED] Falling back to OpenAI... Error: {res}")
             
         # 3. Try OpenAI
         if self.openai_key:
@@ -73,7 +73,7 @@ class VLMEngine:
         """Analyze image using Google Gemini (Best for Scientific Vision)"""
         try:
             import google.generativeai as genai
-            print("  ↳ [GEMINI] Processing image...")
+            print("  -> [GEMINI] Processing image...")
             genai.configure(api_key=self.gemini_key)
             model = genai.GenerativeModel('gemini-1.5-flash-latest')
             
@@ -90,12 +90,12 @@ class VLMEngine:
         except ImportError:
             return "[Gemini Error]: google-generativeai not installed. Run 'pip install google-generativeai'"
         except Exception as e:
-            print(f"  ↳ [GEMINI ERROR]: {e}")
+            print(f"  -> [GEMINI ERROR]: {e}")
             return f"[Gemini Error]: {str(e)}"
  
     def _analyze_groq(self, image, prompt, raw_prompt=False) -> str:
         """Analyze image using Groq (Llama-3.2-Vision)"""
-        print("  ↳ [GROQ] Processing image...")
+        print("  -> [GROQ] Processing image...")
         if not isinstance(image, Image.Image):
             image = Image.fromarray(image)
         
@@ -129,7 +129,7 @@ class VLMEngine:
                 return response.json()['choices'][0]['message']['content']
             return f"[Groq Error {response.status_code}]: {response.text}"
         except Exception as e:
-            print(f"  ↳ [GROQ ERROR]: {e}")
+            print(f"  -> [GROQ ERROR]: {e}")
             return f"[Groq Error]: {str(e)}"
  
     def _analyze_openai(self, image, prompt, raw_prompt=False) -> str:

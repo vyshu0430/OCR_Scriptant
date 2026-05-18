@@ -29,7 +29,7 @@ class TextRecognizer:
             import easyocr
             self.secondary_ocr = easyocr.Reader([self.lang], gpu=self.use_gpu)
             self.engines_initialized["easy"] = True
-            print("✓ EasyOCR initialized as secondary engine.")
+            print("[OK] EasyOCR initialized as secondary engine.")
             return True
         except Exception as e:
             logging.error(f"Failed to load EasyOCR: {e}")
@@ -45,7 +45,7 @@ class TextRecognizer:
             pytesseract.get_tesseract_version() 
             self.tertiary_ocr = pytesseract
             self.engines_initialized["tesseract"] = True
-            print("✓ PyTesseract initialized as tertiary engine.")
+            print("[OK] PyTesseract initialized as tertiary engine.")
             return True
         except Exception as e:
             logging.error(f"PyTesseract not available: {e}")

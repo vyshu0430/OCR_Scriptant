@@ -65,22 +65,27 @@ class WordExporter:
                 if img_data:
                     self._add_image(img_data, width=3.0)
 
-            elif b_type == 'figure':
+            elif b_type in ['figure', 'image']:
                 # Add Image
-                img_data = block.get('image')
-                if img_data:
+                img_data = block.get('image') or block.get('content')
+                if img_data and img_data.startswith("data:image"):
                     self._add_image(img_data, width=4.0)
                 
                 # Add Label/Caption
                 label = block.get('label')
+                if not label and b_type == 'image':
+                    label = f"Image ({block.get('engine', 'extracted')})"
                 if label:
                     p = self.doc.add_paragraph(label)
                     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-                    p.runs[0].italic = True
-                    p.runs[0].font.size = Pt(9)
+                    try:
+                        p.runs[0].italic = True
+                        p.runs[0].font.size = Pt(9)
+                    except:
+                        pass
                 
-                # Add description if available
-                desc = block.get('content')
+                # Add description or extracted text if available
+                desc = block.get('description') or block.get('extracted_text')
                 if desc and desc != label:
                     self.doc.add_paragraph(desc)
 

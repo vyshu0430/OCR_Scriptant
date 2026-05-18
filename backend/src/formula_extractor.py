@@ -47,14 +47,14 @@ class AdvancedFormulaExtractor:
                 models = response.json().get("models", [])
                 has_qwen = any("qwen" in m.get("name", "").lower() for m in models)
                 if has_qwen:
-                    print("✓ Ollama + Qwen2.5-VL detected")
+                    print("[OK] Ollama + Qwen2.5-VL detected")
                     return True
                 else:
-                    print("⚠ Ollama running but Qwen not found")
+                    print("[!] Ollama running but Qwen not found")
                     print("  Install with: ollama pull qwen2.5vl:7b")
                     return False
         except:
-            print("⚠ Ollama not running")
+            print("[!] Ollama not running")
             print("  Start with: ollama serve")
             return False
     
@@ -351,7 +351,7 @@ Now extract the formula from the image:"""
                     self.pix2tex_model = LatexOCR()
                     print("✓ Pix2Tex loaded")
                 except ImportError:
-                    print("⚠ Pix2Tex not installed. Use: pip install pix2tex")
+                    print("[!] Pix2Tex not installed. Use: pip install pix2tex")
                     return {"latex": "", "method": "pix2tex", "success": False, "error": "Module not found"}
             
             # Convert to PIL

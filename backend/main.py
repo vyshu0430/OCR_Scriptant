@@ -671,18 +671,37 @@ async def download_docx(data: dict):
             content = _sanitize_text(block.get("content", "") or "")
             
             try:
-                if b_type == "image":
+                if b_type in ["image", "figure"]:
                     try:
-                        if "," in content:
-                            header, encoded = content.split(",", 1)
+                        img_val = block.get("image") or block.get("content") or ""
+                        if "," in img_val:
+                            header, encoded = img_val.split(",", 1)
                         else:
-                            encoded = content
+                            encoded = img_val
                             
                         image_data = base64.b64decode(encoded)
                         image_stream = io.BytesIO(image_data)
                         doc.add_picture(image_stream, width=Inches(5.0))
                         last_p = doc.paragraphs[-1]
                         last_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                        
+                        # Add Caption/Extracted text
+                        desc = _sanitize_text(block.get("description") or block.get("extracted_text") or "")
+                        label = _sanitize_text(block.get("label") or "")
+                        if not label and b_type == "image":
+                            label = f"Image ({block.get('engine', 'extracted')})"
+                            
+                        if label:
+                            lbl_p = doc.add_paragraph()
+                            lbl_run = lbl_p.add_run(label)
+                            lbl_run.bold = True
+                            lbl_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                            
+                        if desc and desc != label:
+                            desc_p = doc.add_paragraph()
+                            desc_run = desc_p.add_run(desc)
+                            desc_run.italic = True
+                            desc_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
                     except Exception as ie:
                         print(f"Word Image Error: {ie}")
                         doc.add_paragraph("[Image could not be embedded]")
